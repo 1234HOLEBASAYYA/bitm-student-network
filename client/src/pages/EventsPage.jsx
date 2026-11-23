@@ -171,9 +171,18 @@ const EventsPage = () => {
 
               return (
                 <div key={evt._id} className="card event-item-card card-hoverable">
-                  {evt.bannerImage && (
+                  {evt.bannerImage && evt.bannerImage.trim() && (
                     <div className="event-banner-box">
-                      <img src={evt.bannerImage} alt={evt.title} className="event-banner-img" />
+                      <img
+                        src={evt.bannerImage.trim()}
+                        alt={evt.title}
+                        className="event-banner-img"
+                        onError={(e) => {
+                          if (e.currentTarget.parentElement) {
+                            e.currentTarget.parentElement.style.display = 'none';
+                          }
+                        }}
+                      />
                     </div>
                   )}
 

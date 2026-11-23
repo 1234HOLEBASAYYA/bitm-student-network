@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import Sidebar from '../components/Sidebar';
 import LoadingSpinner from '../components/LoadingSpinner';
@@ -18,6 +18,7 @@ import '../styles/discussions.css';
 const DiscussionsPage = () => {
   const { user } = useAuth();
   const { id: paramDiscussionId } = useParams();
+  const navigate = useNavigate();
   const [discussions, setDiscussions] = useState([]);
   const [selectedDiscussion, setSelectedDiscussion] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -192,20 +193,16 @@ const DiscussionsPage = () => {
     }
   };
 
+  const handleBackToList = () => {
+    setSelectedDiscussion(null);
+    if (paramDiscussionId) {
+      navigate('/discussions');
+    }
+  };
+
   return (
     <div className="dashboard-layout">
-      <ScrollProgress
-        style={{
-          position: 'fixed',
-          top: 0,
-          left: 0,
-          right: 0,
-          height: '3px',
-          background: 'linear-gradient(90deg, #2563eb, #38bdf8, #10b981)',
-          zIndex: 9999,
-          transformOrigin: '0%',
-        }}
-      />
+      <ScrollProgress />
       <Sidebar />
 
       <main className="dashboard-main discussions-page">
@@ -230,7 +227,7 @@ const DiscussionsPage = () => {
         {/* If viewing a selected discussion thread */}
         {selectedDiscussion ? (
           <div className="card thread-detail-card">
-            <button className="back-to-list-btn" onClick={() => setSelectedDiscussion(null)}>
+            <button className="back-to-list-btn" onClick={handleBackToList}>
               ← Back to all discussions
             </button>
 

@@ -317,9 +317,18 @@ const ProjectsPage = () => {
                       />
                     )}
 
-                    {proj.image && (
+                    {proj.image && proj.image.trim() && (
                       <div className="proj-cover-box">
-                        <img src={proj.image} alt={proj.title} className="proj-cover-img" />
+                        <img
+                          src={proj.image.trim()}
+                          alt={proj.title}
+                          className="proj-cover-img"
+                          onError={(e) => {
+                            if (e.currentTarget.parentElement) {
+                              e.currentTarget.parentElement.style.display = 'none';
+                            }
+                          }}
+                        />
                       </div>
                     )}
 

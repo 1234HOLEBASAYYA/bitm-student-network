@@ -223,17 +223,37 @@ const DashboardPage = () => {
                       {recentPosts.map((post) => (
                         <div key={post._id} className="dash-post-card">
                           <div className="dash-post-author">
-                            {post.author?.profilePicture ? (
-                              <img
-                                src={post.author.profilePicture}
-                                alt={post.author.fullName}
-                                className="dash-post-avatar"
-                              />
-                            ) : (
-                              <div className="dash-post-fallback">
+                            <div style={{ position: 'relative', width: 38, height: 38 }}>
+                              {post.author?.profilePicture ? (
+                                <img
+                                  src={post.author.profilePicture}
+                                  alt={post.author.fullName}
+                                  className="dash-post-avatar"
+                                  onError={(e) => {
+                                    e.currentTarget.style.display = 'none';
+                                    const fb = e.currentTarget.parentElement?.querySelector('.dash-post-fallback');
+                                    if (fb) fb.style.display = 'flex';
+                                  }}
+                                />
+                              ) : null}
+                              <div
+                                className="dash-post-fallback"
+                                style={{
+                                  display: post.author?.profilePicture ? 'none' : 'flex',
+                                  width: 38,
+                                  height: 38,
+                                  borderRadius: '50%',
+                                  background: 'var(--primary)',
+                                  color: '#ffffff',
+                                  alignItems: 'center',
+                                  justifyContent: 'center',
+                                  fontWeight: 700,
+                                  fontSize: '0.95rem'
+                                }}
+                              >
                                 {post.author?.fullName?.charAt(0) || 'S'}
                               </div>
-                            )}
+                            </div>
                             <div>
                               <Link to={`/profile/${post.author?._id}`} className="author-name">
                                 {post.author?.fullName}
@@ -247,8 +267,15 @@ const DashboardPage = () => {
 
                           <p className="dash-post-content">{post.content}</p>
 
-                          {post.image && (
-                            <img src={post.image} alt="Post attachment" className="dash-post-img" />
+                          {post.image && post.image.trim() && (
+                            <img
+                              src={post.image.trim()}
+                              alt="Post attachment"
+                              className="dash-post-img"
+                              onError={(e) => {
+                                e.currentTarget.style.display = 'none';
+                              }}
+                            />
                           )}
 
                           <div className="dash-post-footer">

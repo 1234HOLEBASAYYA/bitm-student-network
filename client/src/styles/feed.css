@@ -313,14 +313,16 @@
 .post-image-container {
   border-radius: var(--radius-md);
   overflow: hidden;
-  max-height: 400px;
-  background: #f1f5f9;
+  max-height: 480px;
+  background: var(--bg-subtle);
+  margin-top: 10px;
+  border: 1px solid var(--border-light);
 }
 
 .post-attached-image {
   width: 100%;
   height: auto;
-  max-height: 400px;
+  max-height: 480px;
   object-fit: cover;
   display: block;
 }

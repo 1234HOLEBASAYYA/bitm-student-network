@@ -220,18 +220,36 @@ const ExploreStudentsPage = () => {
 
                   <div>
                     <div className="student-card-top">
-                      <div className="student-avatar-box">
+                      <div className="student-avatar-box" style={{ position: 'relative', width: 60, height: 60 }}>
                         {student.profilePicture ? (
                           <img
                             src={student.profilePicture}
                             alt={student.fullName}
                             className="student-avatar"
+                            onError={(e) => {
+                              e.currentTarget.style.display = 'none';
+                              const fallback = e.currentTarget.parentElement?.querySelector('.student-avatar-fallback');
+                              if (fallback) fallback.style.display = 'flex';
+                            }}
                           />
-                        ) : (
-                          <div className="student-avatar-fallback">
-                            {student.fullName.charAt(0)}
-                          </div>
-                        )}
+                        ) : null}
+                        <div
+                          className="student-avatar-fallback"
+                          style={{
+                            display: student.profilePicture ? 'none' : 'flex',
+                            width: 60,
+                            height: 60,
+                            borderRadius: '50%',
+                            background: 'var(--primary)',
+                            color: '#ffffff',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            fontSize: '1.4rem',
+                            fontWeight: 700
+                          }}
+                        >
+                          {student.fullName.charAt(0)}
+                        </div>
                       </div>
                       <span className="student-usn-badge">{student.usn}</span>
                     </div>

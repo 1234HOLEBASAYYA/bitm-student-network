@@ -153,13 +153,37 @@ const Navbar = () => {
                   className="user-btn"
                   onClick={() => setUserDropdownOpen(!userDropdownOpen)}
                 >
-                  {user.profilePicture ? (
-                    <img src={user.profilePicture} alt={user.fullName} className="user-avatar" />
-                  ) : (
-                    <div className="user-avatar-fallback">
+                  <div style={{ position: 'relative', width: 32, height: 32, borderRadius: '50%', overflow: 'hidden' }}>
+                    {user.profilePicture ? (
+                      <img
+                        src={user.profilePicture}
+                        alt={user.fullName}
+                        className="user-avatar"
+                        onError={(e) => {
+                          e.currentTarget.style.display = 'none';
+                          const fb = e.currentTarget.parentElement?.querySelector('.user-avatar-fallback');
+                          if (fb) fb.style.display = 'flex';
+                        }}
+                      />
+                    ) : null}
+                    <div
+                      className="user-avatar-fallback"
+                      style={{
+                        display: user.profilePicture ? 'none' : 'flex',
+                        width: '100%',
+                        height: '100%',
+                        borderRadius: '50%',
+                        background: 'var(--primary)',
+                        color: '#ffffff',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        fontWeight: 700,
+                        fontSize: '0.85rem'
+                      }}
+                    >
                       {user.fullName.charAt(0).toUpperCase()}
                     </div>
-                  )}
+                  </div>
                   <span className="user-name">{user.fullName.split(' ')[0]}</span>
                   <ChevronDown size={15} />
                 </button>

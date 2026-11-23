@@ -292,12 +292,19 @@ const ProfilePage = () => {
                     src={profile.profilePicture}
                     alt={profile.fullName}
                     className="profile-avatar-img"
+                    onError={(e) => {
+                      e.currentTarget.style.display = 'none';
+                      const fb = e.currentTarget.parentElement?.querySelector('.profile-avatar-fallback');
+                      if (fb) fb.style.display = 'flex';
+                    }}
                   />
-                ) : (
-                  <div className="profile-avatar-fallback">
-                    {profile.fullName.charAt(0)}
-                  </div>
-                )}
+                ) : null}
+                <div
+                  className="profile-avatar-fallback"
+                  style={{ display: profile.profilePicture ? 'none' : 'flex' }}
+                >
+                  {profile.fullName.charAt(0)}
+                </div>
                 {isOwnProfile && (
                   <button
                     className="avatar-change-btn"

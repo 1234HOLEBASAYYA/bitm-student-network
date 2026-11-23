@@ -392,17 +392,37 @@ const CommunityFeedPage = () => {
                   {/* Post Header */}
                   <div className="feed-post-header">
                     <div className="post-author-box">
-                      {post.author?.profilePicture ? (
-                        <img
-                          src={post.author.profilePicture}
-                          alt={post.author.fullName}
-                          className="post-avatar"
-                        />
-                      ) : (
-                        <div className="post-avatar-fallback">
+                      <div className="post-avatar-wrapper" style={{ position: 'relative', width: 44, height: 44 }}>
+                        {post.author?.profilePicture ? (
+                          <img
+                            src={post.author.profilePicture}
+                            alt={post.author.fullName}
+                            className="post-avatar"
+                            onError={(e) => {
+                              e.currentTarget.style.display = 'none';
+                              const fallback = e.currentTarget.parentElement?.querySelector('.post-avatar-fallback');
+                              if (fallback) fallback.style.display = 'flex';
+                            }}
+                          />
+                        ) : null}
+                        <div
+                          className="post-avatar-fallback"
+                          style={{
+                            display: post.author?.profilePicture ? 'none' : 'flex',
+                            width: 44,
+                            height: 44,
+                            borderRadius: '50%',
+                            background: 'var(--primary)',
+                            color: '#ffffff',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            fontWeight: 700,
+                            fontSize: '1.1rem'
+                          }}
+                        >
                           {post.author?.fullName?.charAt(0) || 'S'}
                         </div>
-                      )}
+                      </div>
                       <div>
                         <Link to={`/profile/${post.author?._id}`} className="post-author-name">
                           {post.author?.fullName}
@@ -447,9 +467,18 @@ const CommunityFeedPage = () => {
                   {/* Post Content */}
                   <div className="feed-post-body">
                     <p className="post-text">{post.content}</p>
-                    {post.image && (
+                    {post.image && post.image.trim() && (
                       <div className="post-image-container">
-                        <img src={post.image} alt="Post media" className="post-attached-image" />
+                        <img
+                          src={post.image.trim()}
+                          alt="Post attachment"
+                          className="post-attached-image"
+                          onError={(e) => {
+                            if (e.currentTarget.parentElement) {
+                              e.currentTarget.parentElement.style.display = 'none';
+                            }
+                          }}
+                        />
                       </div>
                     )}
                   </div>

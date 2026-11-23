@@ -68,17 +68,20 @@ export function Spotlight({
   return (
     <motion.div
       ref={containerRef}
-      className={cn(
-        'pointer-events-none absolute rounded-full bg-[radial-gradient(circle_at_center,var(--tw-gradient-stops),transparent_80%)] blur-xl transition-opacity duration-200',
-        'from-zinc-100 via-zinc-200 to-zinc-400 dark:from-zinc-50 dark:via-zinc-100 dark:to-zinc-200',
-        isHovered ? 'opacity-100' : 'opacity-0',
-        className
-      )}
+      className={className}
       style={{
+        position: 'absolute',
+        pointerEvents: 'none',
+        borderRadius: '9999px',
         width: size,
         height: size,
         left: spotlightLeft,
         top: spotlightTop,
+        background: 'radial-gradient(circle at center, rgba(37, 99, 235, 0.12), transparent 75%)',
+        filter: 'blur(20px)',
+        zIndex: 0,
+        opacity: isHovered ? 1 : 0,
+        transition: 'opacity 0.2s ease',
       }}
     />
   );

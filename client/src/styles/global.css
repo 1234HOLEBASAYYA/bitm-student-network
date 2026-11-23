@@ -411,13 +411,23 @@ textarea.form-control {
   }
 }
 
+/* Core Utility Classes for Components & Motion Primitives */
+.relative { position: relative !important; }
+.absolute { position: absolute !important; }
+.fixed { position: fixed !important; }
+.inset-0 { top: 0 !important; right: 0 !important; bottom: 0 !important; left: 0 !important; }
+.pointer-events-none { pointer-events: none !important; }
+.overflow-hidden { overflow: hidden !important; }
+.w-full { width: 100% !important; }
+.h-full { height: 100% !important; }
+
 /* ==========================================================================
-   Card Load Animations (Fade-in & slight slide-up 10px with stagger)
+   Card Load Animations
    ========================================================================== */
 @keyframes cardFadeInUp {
   0% {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(8px);
   }
   100% {
     opacity: 1;
@@ -425,17 +435,14 @@ textarea.form-control {
   }
 }
 
-.card,
+.card:not([class*="feed-post-card"]):not([class*="student-card"]):not([class*="published-project-card"]),
 .dash-post-card,
 .dash-discussion-item,
 .dash-student-card,
 .dash-event-card,
 .dash-opp-item,
-.feed-post-card,
-.opp-card,
-.network-student-card,
-.discussion-row-card {
-  animation: cardFadeInUp 0.3s ease-out;
+.opp-card {
+  animation: cardFadeInUp 0.25s ease-out;
 }
 
 /* Stagger delay between items */

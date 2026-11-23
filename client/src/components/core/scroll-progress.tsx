@@ -33,9 +33,18 @@ export function ScrollProgress({
 
   return (
     <motion.div
-      className={cn('inset-x-0 top-0 h-1 origin-left', className)}
+      className={className}
       style={{
+        position: 'fixed',
+        top: 0,
+        left: 0,
+        right: 0,
+        height: '3px',
+        zIndex: 9999,
+        transformOrigin: '0%',
         scaleX,
+        background: 'linear-gradient(90deg, #1e3a8a, #2563eb, #38bdf8)',
+        pointerEvents: 'none',
       }}
     />
   );

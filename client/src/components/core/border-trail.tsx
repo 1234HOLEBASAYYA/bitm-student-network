@@ -24,10 +24,27 @@ export function BorderTrail({
   };
 
   return (
-    <div className='pointer-events-none absolute inset-0 rounded-[inherit] border border-transparent [mask-clip:padding-box,border-box] [mask-composite:intersect] [mask-image:linear-gradient(transparent,transparent),linear-gradient(#000,#000)]'>
+    <div
+      style={{
+        position: 'absolute',
+        inset: 0,
+        pointerEvents: 'none',
+        borderRadius: 'inherit',
+        overflow: 'hidden',
+        border: '1px solid transparent',
+        WebkitMaskClip: 'padding-box, border-box',
+        maskClip: 'padding-box, border-box',
+        WebkitMaskComposite: 'destination-out',
+        maskComposite: 'exclude',
+        WebkitMaskImage: 'linear-gradient(transparent, transparent), linear-gradient(#000, #000)',
+        maskImage: 'linear-gradient(transparent, transparent), linear-gradient(#000, #000)',
+      }}
+    >
       <motion.div
-        className={cn('absolute aspect-square bg-zinc-500', className)}
+        className={className}
         style={{
+          position: 'absolute',
+          aspectRatio: '1 / 1',
           width: size,
           offsetPath: `rect(0 auto auto 0 round ${size}px)`,
           ...style,
