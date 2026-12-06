@@ -10,6 +10,8 @@ import {
   Bell, AlertTriangle, Check, X, Search, Trash2, Edit3, PlusCircle,
   BarChart3, UserX, UserCheck, ShieldAlert, ExternalLink, ArrowLeft
 } from 'lucide-react';
+import { motion } from 'motion/react';
+import { SPRING_SNAPPY } from '../components/motion/MotionSystem';
 import '../styles/admin.css';
 
 const AdminDashboardPage = () => {
@@ -34,7 +36,8 @@ const AdminDashboardPage = () => {
     title: '',
     content: '',
     priority: 'Normal',
-    targetDepartment: 'All'
+    targetDepartment: 'All',
+    targetSemester: 'All'
   });
   const [submittingAnnounce, setSubmittingAnnounce] = useState(false);
 
@@ -150,7 +153,7 @@ const AdminDashboardPage = () => {
       if (res.data.success) {
         setAnnouncements([res.data.announcement, ...announcements]);
         setIsAnnounceModalOpen(false);
-        setAnnounceForm({ title: '', content: '', priority: 'Normal', targetDepartment: 'All' });
+        setAnnounceForm({ title: '', content: '', priority: 'Normal', targetDepartment: 'All', targetSemester: 'All' });
         alert('Official announcement published and sent to student inboxes!');
       }
     } catch (err) {
@@ -207,33 +210,31 @@ const AdminDashboardPage = () => {
         </div>
       </header>
 
-      {/* Admin Subnav Tabs */}
+      {/* Admin Subnav Tabs with animated indicator */}
       <div className="admin-tabs-bar">
         <div className="container admin-tabs-container">
-          <button
-            className={`admin-tab-btn ${activeTab === 'overview' ? 'active' : ''}`}
-            onClick={() => setActiveTab('overview')}
-          >
-            <BarChart3 size={16} /> Overview &amp; Analytics
-          </button>
-          <button
-            className={`admin-tab-btn ${activeTab === 'students' ? 'active' : ''}`}
-            onClick={() => setActiveTab('students')}
-          >
-            <Users size={16} /> Student Directory ({stats?.totalStudents || 0})
-          </button>
-          <button
-            className={`admin-tab-btn ${activeTab === 'announcements' ? 'active' : ''}`}
-            onClick={() => setActiveTab('announcements')}
-          >
-            <Bell size={16} /> Official Circulars ({announcements.length})
-          </button>
-          <button
-            className={`admin-tab-btn ${activeTab === 'reports' ? 'active' : ''}`}
-            onClick={() => setActiveTab('reports')}
-          >
-            <ShieldAlert size={16} /> Content Moderation ({reports.length})
-          </button>
+          {[
+            { id: 'overview', icon: <BarChart3 size={16} />, label: 'Overview & Analytics' },
+            { id: 'students', icon: <Users size={16} />, label: `Student Directory (${stats?.totalStudents || 0})` },
+            { id: 'announcements', icon: <Bell size={16} />, label: `Official Circulars (${announcements.length})` },
+            { id: 'reports', icon: <ShieldAlert size={16} />, label: `Content Moderation (${reports.length})` }
+          ].map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              className={`admin-tab-btn ${activeTab === tab.id ? 'active' : ''}`}
+              onClick={() => setActiveTab(tab.id)}
+            >
+              {tab.icon} <span>{tab.label}</span>
+              {activeTab === tab.id && (
+                <motion.span
+                  layoutId="admin-tab-underline"
+                  className="admin-tab-underline"
+                  transition={SPRING_SNAPPY}
+                />
+              )}
+            </button>
+          ))}
         </div>
       </div>
 
@@ -497,7 +498,11 @@ const AdminDashboardPage = () => {
                   </div>
                   <p style={{ fontSize: '0.9rem', color: '#334155', lineHeight: 1.6 }}>{ann.content}</p>
                   <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.78rem', color: '#94a3b8', marginTop: '12px', paddingTop: '10px', borderTop: '1px solid #f1f5f9' }}>
-                    <span>Target: {ann.targetDepartment}</span>
+                    <span>
+                      Target: {ann.targetDepartment === 'All' ? 'All Students' : ann.targetDepartment}
+                      {' • '}
+                      {!ann.targetSemester || ann.targetSemester === 'All' ? 'All Semesters' : `Semester ${ann.targetSemester}`}
+                    </span>
                     <span>Published: {new Date(ann.createdAt).toLocaleDateString()}</span>
                   </div>
                 </div>
@@ -587,10 +592,24 @@ const AdminDashboardPage = () => {
                   onChange={(e) => setAnnounceForm({ ...announceForm, targetDepartment: e.target.value })}
                 >
                   {departments.map((d) => (
-                    <option key={d} value={d}>{d}</option>
+                    <option key={d} value={d}>{d === 'All' ? 'All Students' : d}</option>
                   ))}
                 </select>
               </div>
+            </div>
+
+            <div className="form-group">
+              <label className="form-label">Target Semester</label>
+              <select
+                className="form-control"
+                value={announceForm.targetSemester}
+                onChange={(e) => setAnnounceForm({ ...announceForm, targetSemester: e.target.value })}
+              >
+                <option value="All">All Semesters</option>
+                {[1, 2, 3, 4, 5, 6, 7, 8].map((sem) => (
+                  <option key={sem} value={String(sem)}>Semester {sem}</option>
+                ))}
+              </select>
             </div>
 
             <div className="form-group">

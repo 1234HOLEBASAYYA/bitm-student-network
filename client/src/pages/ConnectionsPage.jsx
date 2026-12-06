@@ -8,6 +8,8 @@ import {
   Users, UserCheck, Check, X, MessageSquare, Trash2,
   Clock, ArrowLeft, ExternalLink, ShieldCheck
 } from 'lucide-react';
+import { motion } from 'motion/react';
+import { StaggerContainer, StaggerItem, APPLE_EASE, SPRING_SNAPPY } from '../components/motion/MotionSystem';
 import '../styles/network.css';
 
 const ConnectionsPage = () => {
@@ -81,27 +83,34 @@ const ConnectionsPage = () => {
           </Link>
         </div>
 
-        {/* Network Tabs */}
+        {/* Network Tabs with animated active underline */}
         <div className="network-tabs-bar">
-          <button
-            className={`net-tab-btn ${activeTab === 'connections' ? 'active' : ''}`}
-            onClick={() => setActiveTab('connections')}
-          >
-            Connected Students ({connections.length})
-          </button>
-          <button
-            className={`net-tab-btn ${activeTab === 'received' ? 'active' : ''}`}
-            onClick={() => setActiveTab('received')}
-          >
-            Invitations Received ({receivedRequests.length})
-            {receivedRequests.length > 0 && <span className="tab-bubble">{receivedRequests.length}</span>}
-          </button>
-          <button
-            className={`net-tab-btn ${activeTab === 'sent' ? 'active' : ''}`}
-            onClick={() => setActiveTab('sent')}
-          >
-            Sent Requests ({sentRequests.length})
-          </button>
+          {[
+            { id: 'connections', label: `Connected Students (${connections.length})` },
+            {
+              id: 'received',
+              label: `Invitations Received (${receivedRequests.length})`,
+              badge: receivedRequests.length
+            },
+            { id: 'sent', label: `Sent Requests (${sentRequests.length})` }
+          ].map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              className={`net-tab-btn ${activeTab === tab.id ? 'active' : ''}`}
+              onClick={() => setActiveTab(tab.id)}
+            >
+              <span>{tab.label}</span>
+              {tab.badge > 0 && <span className="tab-bubble">{tab.badge}</span>}
+              {activeTab === tab.id && (
+                <motion.span
+                  layoutId="network-tab-underline"
+                  className="network-tab-underline"
+                  transition={SPRING_SNAPPY}
+                />
+              )}
+            </button>
+          ))}
         </div>
 
         {loading ? (
@@ -121,50 +130,56 @@ const ConnectionsPage = () => {
                     </Link>
                   </div>
                 ) : (
-                  <div className="student-cards-grid">
+                  <StaggerContainer className="student-cards-grid">
                     {connections.map(({ user, connectionId, connectedSince }) => (
-                      <div key={user._id} className="card student-card">
-                        <div className="student-card-top">
-                          <div className="student-avatar-box">
-                            <UserAvatar
-                              src={user.profilePicture}
-                              name={user.fullName}
-                              size={60}
-                              className="student-avatar"
-                            />
+                      <StaggerItem key={user._id}>
+                        <motion.div
+                          className="card student-card"
+                          style={{ height: '100%' }}
+                          whileHover={{ y: -3, transition: { duration: 0.2, ease: APPLE_EASE } }}
+                        >
+                          <div className="student-card-top">
+                            <div className="student-avatar-box">
+                              <UserAvatar
+                                src={user.profilePicture}
+                                name={user.fullName}
+                                size={60}
+                                className="student-avatar"
+                              />
+                            </div>
+                            <span className="student-usn-badge">{user.usn}</span>
                           </div>
-                          <span className="student-usn-badge">{user.usn}</span>
-                        </div>
 
-                        <div className="student-card-info">
-                          <Link to={`/profile/${user._id}`} className="student-name">
-                            {user.fullName}
-                          </Link>
-                          <span className="student-dept">{user.department}</span>
-                          <span className="student-sem-sec">
-                            Semester {user.semester || 1} • Section {user.section || 'A'}
-                          </span>
+                          <div className="student-card-info">
+                            <Link to={`/profile/${user._id}`} className="student-name">
+                              {user.fullName}
+                            </Link>
+                            <span className="student-dept">{user.department}</span>
+                            <span className="student-sem-sec">
+                              Semester {user.semester || 1} • Section {user.section || 'A'}
+                            </span>
 
-                          <div className="connection-since-tag">
-                            Connected since {new Date(connectedSince).toLocaleDateString(undefined, { month: 'short', year: 'numeric' })}
+                            <div className="connection-since-tag">
+                              Connected since {new Date(connectedSince).toLocaleDateString(undefined, { month: 'short', year: 'numeric' })}
+                            </div>
                           </div>
-                        </div>
 
-                        <div className="student-card-actions">
-                          <Link to={`/messages/${user._id}`} className="btn btn-primary btn-sm">
-                            <MessageSquare size={14} /> Message
-                          </Link>
-                          <button
-                            className="btn btn-outline btn-sm delete-btn"
-                            onClick={() => handleRemoveConnection(user._id, user.fullName)}
-                            title="Remove connection"
-                          >
-                            <Trash2 size={14} />
-                          </button>
-                        </div>
-                      </div>
+                          <div className="student-card-actions">
+                            <Link to={`/messages/${user._id}`} className="btn btn-primary btn-sm">
+                              <MessageSquare size={14} /> Message
+                            </Link>
+                            <button
+                              className="btn btn-outline btn-sm delete-btn"
+                              onClick={() => handleRemoveConnection(user._id, user.fullName)}
+                              title="Remove connection"
+                            >
+                              <Trash2 size={14} />
+                            </button>
+                          </div>
+                        </motion.div>
+                      </StaggerItem>
                     ))}
-                  </div>
+                  </StaggerContainer>
                 )}
               </div>
             )}

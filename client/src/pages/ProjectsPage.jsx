@@ -480,7 +480,7 @@ const ProjectsPage = () => {
         <Modal
           isOpen={isPublishModalOpen}
           onClose={() => setIsPublishModalOpen(false)}
-          title="Publish a Project to BITM Network"
+          title="Publish a Project to Campus Adda"
           maxWidth="700px"
         >
           <form onSubmit={handlePublishProject} className="auth-form">

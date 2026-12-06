@@ -71,8 +71,7 @@
   color: #7c3aed;
 }
 
-.admin-tab-btn.active::after {
-  content: '';
+.admin-tab-underline {
   position: absolute;
   bottom: 0;
   left: 0;

@@ -1,7 +1,6 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { useNotifications } from '../context/NotificationContext';
 import {
   Home,
   Users,
@@ -12,25 +11,35 @@ import {
   MessageSquare,
   User
 } from 'lucide-react';
-import { Dock, DockItem, DockIcon, DockLabel } from './core/dock';
+import { Dock, DockIcon, DockItem, DockLabel } from '@/components/core/dock';
 
-export const FloatingDockNav = () => {
-  const { isAuthenticated, user } = useAuth();
+export function AppleStyleDock() {
+  const { isAuthenticated } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
+  const [isSmallScreen, setIsSmallScreen] = useState(
+    typeof window !== 'undefined' ? window.innerWidth <= 520 : false
+  );
 
-  // If user is not logged in or is on landing/login/register, do not show dock
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 520px)');
+    const onChange = (e) => setIsSmallScreen(e.matches);
+    setIsSmallScreen(mq.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
   if (!isAuthenticated) {
     return null;
   }
 
-  // Hide on login, register, forgot-password, admin pages
+  // Hide only on auth pages
   const isAuthPage = ['/login', '/register', '/forgot-password'].includes(location.pathname);
   if (isAuthPage) return null;
 
   const currentPath = location.pathname;
 
-  const navItems = [
+  const data = [
     {
       title: 'Home',
       icon: <Home />,
@@ -38,13 +47,13 @@ export const FloatingDockNav = () => {
       isActive: currentPath === '/dashboard'
     },
     {
-      title: 'Explore',
+      title: 'Explore Students',
       icon: <Users />,
       path: '/explore',
       isActive: currentPath.startsWith('/explore')
     },
     {
-      title: 'Community',
+      title: 'Community Feed',
       icon: <Flame />,
       path: '/feed',
       isActive: currentPath.startsWith('/feed') || currentPath.startsWith('/posts')
@@ -74,7 +83,7 @@ export const FloatingDockNav = () => {
       isActive: currentPath.startsWith('/messages')
     },
     {
-      title: 'Profile',
+      title: 'My Profile',
       icon: <User />,
       path: '/profile',
       isActive: currentPath === '/profile' || currentPath.startsWith('/profile/')
@@ -83,10 +92,14 @@ export const FloatingDockNav = () => {
 
   return (
     <div className="apple-dock-fixed-wrapper">
-      <Dock magnification={64} distance={120} baseSize={44}>
-        {navItems.map((item, idx) => (
+      <Dock
+        magnification={isSmallScreen ? 46 : 64}
+        distance={isSmallScreen ? 90 : 130}
+        baseSize={isSmallScreen ? 36 : 44}
+      >
+        {data.map((item) => (
           <DockItem
-            key={idx}
+            key={item.path}
             isActive={item.isActive}
             onClick={() => navigate(item.path)}
             ariaLabel={item.title}
@@ -98,6 +111,7 @@ export const FloatingDockNav = () => {
       </Dock>
     </div>
   );
-};
+}
 
-export default FloatingDockNav;
+export const FloatingDockNav = AppleStyleDock;
+export default AppleStyleDock;

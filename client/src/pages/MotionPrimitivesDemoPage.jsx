@@ -57,7 +57,7 @@ export const MotionPrimitivesDemoPage = () => {
         {/* 3. Text Effect Component */}
         <h1 className="demo-main-title">
           <TextEffect per="word" preset="blur" delay={0.1}>
-            BITM Student Network Motion Lab
+            Campus Adda Motion Lab
           </TextEffect>
         </h1>
 
@@ -237,7 +237,7 @@ export const MotionPrimitivesDemoPage = () => {
           <div className="demo-magnetic-row">
             <Magnetic intensity={0.5} range={90}>
               <button className="btn btn-primary btn-lg magnetic-btn">
-                <span>Join BITM Network</span> <ArrowRight size={16} />
+                <span>Join Campus Adda</span> <ArrowRight size={16} />
               </button>
             </Magnetic>
 
@@ -295,7 +295,7 @@ export const MotionPrimitivesDemoPage = () => {
           <Accordion className="demo-accordion-wrap">
             <AccordionItem value="faq-1" className="demo-accordion-item">
               <AccordionTrigger className="demo-accordion-trigger">
-                <span>Who can register on the BITM Student Network?</span>
+                <span>Who can register on Campus Adda?</span>
                 <ChevronDown size={16} className="accordion-chevron" />
               </AccordionTrigger>
               <AccordionContent className="demo-accordion-content">

@@ -13,6 +13,8 @@ import { ScrollProgress } from '@/components/core/scroll-progress';
 import { Spotlight } from '@/components/core/spotlight';
 import { Magnetic } from '@/components/core/magnetic';
 import { AnimatedGroup } from '@/components/core/animated-group';
+import { motion, AnimatePresence } from 'motion/react';
+import { APPLE_EASE } from '../components/motion/MotionSystem';
 import '../styles/discussions.css';
 
 const DiscussionsPage = () => {
@@ -224,9 +226,17 @@ const DiscussionsPage = () => {
           </Magnetic>
         </div>
 
-        {/* If viewing a selected discussion thread */}
+        {/* Animated Switch Between Selected Thread and List */}
+        <AnimatePresence mode="wait">
         {selectedDiscussion ? (
-          <div className="card thread-detail-card">
+          <motion.div
+            key={`thread-${selectedDiscussion._id}`}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.22, ease: APPLE_EASE }}
+            className="card thread-detail-card"
+          >
             <button className="back-to-list-btn" onClick={handleBackToList}>
               ← Back to all discussions
             </button>
@@ -350,9 +360,15 @@ const DiscussionsPage = () => {
                 </form>
               </div>
             </div>
-          </div>
+          </motion.div>
         ) : (
-          <>
+          <motion.div
+            key="discussions-list"
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.2, ease: APPLE_EASE }}
+          >
             {/* Search and Category Filter Bar */}
             <div className="card disc-filter-card">
               <div className="search-input-wrapper">
@@ -481,8 +497,9 @@ const DiscussionsPage = () => {
                 ))}
               </AnimatedGroup>
             )}
-          </>
+          </motion.div>
         )}
+        </AnimatePresence>
 
         {/* ASK QUESTION MODAL */}
         <Modal

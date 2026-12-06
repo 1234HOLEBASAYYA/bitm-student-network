@@ -19,6 +19,15 @@ const announcementSchema = new mongoose.Schema({
     type: String,
     default: 'All'
   },
+  targetSemester: {
+    type: String,
+    default: 'All'
+  },
+  status: {
+    type: String,
+    enum: ['published', 'draft'],
+    default: 'published'
+  },
   postedBy: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'User',

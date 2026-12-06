@@ -200,8 +200,7 @@
   color: var(--primary);
 }
 
-.tab-btn.active::after {
-  content: '';
+.profile-tab-indicator {
   position: absolute;
   bottom: -4px;
   left: 0;

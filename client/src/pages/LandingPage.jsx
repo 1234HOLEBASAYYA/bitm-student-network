@@ -5,9 +5,8 @@ import { useAuth } from '../context/AuthContext';
 import {
   Users, Share2, MessageSquare, BookOpen, Briefcase, Calendar,
   ArrowRight, ShieldCheck, CheckCircle2, Award, Sparkles, Building,
-  Compass, ExternalLink, MapPin, Zap, Code, Trophy, ChevronDown
+  Compass, ExternalLink, MapPin, ChevronDown
 } from 'lucide-react';
-import ConnectedCommunityCanvas from '../components/3d/ConnectedCommunityCanvas';
 import { TextEffect } from '@/components/core/text-effect';
 import { TextLoop } from '@/components/core/text-loop';
 import { TextShimmer } from '@/components/core/text-shimmer';
@@ -24,7 +23,6 @@ import {
 } from '@/components/core/accordion';
 import bitmCampusImg from '../assets/images/bitm-campus.jpg';
 import bitmCampusTheatre from '../assets/images/bitm-campus-theatre.jpg';
-import bitmLogo from '../assets/images/bitm-logo.png';
 import '../styles/landing.css';
 
 const LandingPage = () => {
@@ -83,11 +81,8 @@ const LandingPage = () => {
 
   return (
     <div className="landing-page">
-      {/* 3D Interactive Hero Section */}
+      {/* Hero Section (Clean background without network/bubble animation, clean college photo) */}
       <section className="hero-section">
-        {/* Three.js 3D Connected Community Canvas Background */}
-        <ConnectedCommunityCanvas className="hero-canvas-background" />
-
         <div className="container hero-container">
           <motion.div
             className="hero-content"
@@ -98,7 +93,7 @@ const LandingPage = () => {
             <div className="hero-badge">
               <Sparkles size={16} />
               <TextShimmer duration={2.4} spread={2.5} className="hero-shimmer-badge">
-                Official Ballari Institute of Technology &amp; Management Platform
+                Campus Adda • Connected Community for BITM Ballari
               </TextShimmer>
             </div>
             <h1 className="hero-headline">
@@ -108,7 +103,7 @@ const LandingPage = () => {
             </h1>
             <div className="hero-subtitle">
               <div className="hero-loop-tagline">
-                <strong>Your college community. </strong>
+                <strong>Your Campus. Your Community. </strong>
                 <TextLoop interval={3} className="hero-dynamic-loop">
                   <span>Your professional network.</span>
                   <span>Your pathway to placement success.</span>
@@ -116,7 +111,7 @@ const LandingPage = () => {
                 </TextLoop>
               </div>
               <p style={{ marginTop: 8 }}>
-                A dedicated professional networking and knowledge-sharing platform for BITM students. Build your portfolio, collaborate on engineering projects, and accelerate your placement preparation.
+                Campus Adda is a dedicated professional networking and knowledge-sharing platform starting with BITM students. Build your portfolio, collaborate on engineering projects, and accelerate your placement preparation.
               </p>
             </div>
 
@@ -131,7 +126,7 @@ const LandingPage = () => {
                 <>
                   <Magnetic intensity={0.4} range={80}>
                     <Link to="/register" className="btn btn-primary btn-lg magnetic-cta">
-                      <span>Join BITM Network</span> <ArrowRight size={18} />
+                      <span>Join Campus Adda</span> <ArrowRight size={18} />
                     </Link>
                   </Magnetic>
                   <Magnetic intensity={0.4} range={80}>
@@ -165,52 +160,12 @@ const LandingPage = () => {
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.8, delay: 0.2, ease: 'easeOut' }}
           >
-            {/* Campus Card with Floating Glassmorphic Profile Badges */}
             <div className="campus-image-card">
               <img
                 src={bitmCampusImg}
                 alt="BITM Campus Ballari - Admin & PG Block"
                 className="campus-img"
               />
-
-              {/* Floating Profile Card 1: Student Dev */}
-              <motion.div
-                className="floating-hero-card float-card-top-left"
-                animate={{ y: [0, -7, 0] }}
-                transition={{ repeat: Infinity, duration: 4.5, ease: 'easeInOut' }}
-              >
-                <div className="float-card-avatar">MS</div>
-                <div className="float-card-text">
-                  <div className="float-card-name">Mohammed Zaid</div>
-                  <div className="float-card-role"><Code size={11} /> 7th Sem CSE • React &amp; Cloud</div>
-                </div>
-              </motion.div>
-
-              {/* Floating Profile Card 2: Hackathon Winner */}
-              <motion.div
-                className="floating-hero-card float-card-bottom-right"
-                animate={{ y: [0, 8, 0] }}
-                transition={{ repeat: Infinity, duration: 5, ease: 'easeInOut', delay: 0.8 }}
-              >
-                <div className="float-card-avatar highlight">PR</div>
-                <div className="float-card-text">
-                  <div className="float-card-name">Pooja Reddy</div>
-                  <div className="float-card-role"><Trophy size={11} /> Smart India Hackathon Winner</div>
-                </div>
-              </motion.div>
-
-              {/* Floating Profile Card 3: Placement Network */}
-              <motion.div
-                className="floating-hero-card float-card-top-right"
-                animate={{ y: [0, -5, 0] }}
-                transition={{ repeat: Infinity, duration: 4.2, ease: 'easeInOut', delay: 1.4 }}
-              >
-                <div className="float-card-badge-icon"><Zap size={14} /></div>
-                <div className="float-card-text">
-                  <div className="float-card-name">120+ Placement Drives</div>
-                  <div className="float-card-role">Campus Recruitment Hub</div>
-                </div>
-              </motion.div>
 
               <div className="campus-caption">
                 <div className="caption-badge">Jnana Gangotri Campus</div>
@@ -248,7 +203,7 @@ const LandingPage = () => {
             <span className="section-tag">About The Platform</span>
             <h2>Bridging Classrooms, Labs, and Career Opportunities</h2>
             <p className="section-subtitle">
-              The BITM Student Network was designed specifically to eliminate knowledge silos across semesters and departments, providing every Ballari engineering student with an interactive LinkedIn-style portal tailored to our college ecosystem.
+              Campus Adda was designed specifically to eliminate knowledge silos across semesters and departments, providing every Ballari engineering student with an interactive LinkedIn-style portal tailored to college communities.
             </p>
           </div>
 
@@ -374,7 +329,7 @@ const LandingPage = () => {
         </div>
       </section>
 
-      {/* Why BITM Network Section */}
+      {/* Why Campus Adda Section */}
       <section className="why-section">
         <div className="container why-container">
           <div className="why-card card">
@@ -424,7 +379,7 @@ const LandingPage = () => {
         <div className="container" style={{ maxWidth: 860 }}>
           <div className="section-header" style={{ textAlign: 'center', marginBottom: 36 }}>
             <span className="section-tag">Frequently Asked Questions</span>
-            <h2>Common Queries About BITM Student Network</h2>
+            <h2>Common Queries About Campus Adda</h2>
             <p className="section-subtitle">
               Everything you need to know about student accounts, project teams, and campus placements.
             </p>
@@ -433,7 +388,7 @@ const LandingPage = () => {
           <Accordion className="demo-accordion-wrap">
             <AccordionItem value="faq-1" className="demo-accordion-item">
               <AccordionTrigger className="demo-accordion-trigger">
-                <span>Who is eligible to register on BITM Student Network?</span>
+                <span>Who is eligible to register on Campus Adda?</span>
                 <ChevronDown size={16} />
               </AccordionTrigger>
               <AccordionContent className="demo-accordion-content">

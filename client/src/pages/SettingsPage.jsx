@@ -3,6 +3,8 @@ import Sidebar from '../components/Sidebar';
 import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
 import { Settings, Shield, CheckCircle2, AlertCircle } from 'lucide-react';
+import { motion } from 'motion/react';
+import { SlideUp, SPRING_SNAPPY } from '../components/motion/MotionSystem';
 
 const SettingsPage = () => {
   const { user, updateUser } = useAuth();
@@ -62,7 +64,7 @@ const SettingsPage = () => {
         )}
 
         {/* Privacy Preferences */}
-        <div className="card" style={{ padding: '24px' }}>
+        <SlideUp className="card" style={{ padding: '24px' }} delay={0.05}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '16px' }}>
             <Shield size={20} style={{ color: '#0066cc' }} />
             <h3 style={{ fontSize: '1.15rem', color: '#003366', margin: 0 }}>
@@ -95,14 +97,20 @@ const SettingsPage = () => {
               </label>
             </div>
 
-            <button type="submit" className="btn btn-primary btn-sm" disabled={savingPrivacy}>
+            <motion.button
+              type="submit"
+              className="btn btn-primary btn-sm"
+              disabled={savingPrivacy}
+              whileTap={{ scale: 0.96 }}
+              transition={SPRING_SNAPPY}
+            >
               {savingPrivacy ? 'Saving...' : 'Save Privacy Settings'}
-            </button>
+            </motion.button>
           </form>
-        </div>
+        </SlideUp>
 
         {/* College Identity Information */}
-        <div className="card" style={{ padding: '24px' }}>
+        <SlideUp className="card" style={{ padding: '24px' }} delay={0.1}>
           <h3 style={{ fontSize: '1.15rem', color: '#003366', marginBottom: '12px' }}>
             Academic Credentials (Read-Only)
           </h3>
@@ -128,7 +136,7 @@ const SettingsPage = () => {
               </strong>
             </div>
           </div>
-        </div>
+        </SlideUp>
       </main>
     </div>
   );

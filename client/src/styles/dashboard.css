@@ -5,60 +5,151 @@
 }
 
 /* ==========================================================================
-   Welcome Banner (High Contrast WCAG AA Compliant > 11:1 ratio)
+   Welcome Banner (Campus Adda Deep Navy -> Royal Blue Hero Surface)
    ========================================================================== */
-.welcome-banner {
-  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-hover) 100%);
+.welcome-banner,
+.welcome-banner.card,
+section.welcome-banner {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, #142D55 0%, #1C4487 52%, #2864D9 100%) !important;
+  background-color: #142D55 !important;
   color: #ffffff;
-  padding: 28px 32px;
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-card);
+  padding: 30px 34px;
+  border-radius: 16px;
+  border: 1px solid rgba(96, 165, 250, 0.28);
+  box-shadow:
+    0 14px 32px -10px rgba(20, 45, 85, 0.42),
+    0 4px 12px rgba(40, 100, 217, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
   display: flex;
   justify-content: space-between;
   align-items: center;
   flex-wrap: wrap;
   gap: 20px;
-  transition: box-shadow var(--transition-fast);
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.welcome-banner.card:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 18px 38px -10px rgba(20, 45, 85, 0.48),
+    0 6px 16px rgba(40, 100, 217, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+/* Soft decorative ambient highlights inside Welcome Banner */
+.welcome-banner::before {
+  content: '';
+  position: absolute;
+  top: -70px;
+  right: -50px;
+  width: 280px;
+  height: 280px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(96, 165, 250, 0.34) 0%, rgba(40, 100, 217, 0.08) 55%, transparent 75%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.welcome-banner::after {
+  content: '';
+  position: absolute;
+  bottom: -95px;
+  left: 22%;
+  width: 320px;
+  height: 220px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.2) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.welcome-text,
+.banner-quick-actions {
+  position: relative;
+  z-index: 2;
+}
+
+.welcome-text {
+  max-width: 680px;
 }
 
 .welcome-text h2 {
-  font-size: 1.6rem;
+  font-size: 1.65rem;
   font-weight: 800;
   color: #ffffff;
   margin-bottom: 6px;
-  letter-spacing: -0.3px;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  text-shadow: 0 1px 2px rgba(10, 22, 45, 0.25);
 }
 
 .welcome-text p {
-  color: #f8fafc !important;
-  font-size: 0.95rem;
-  font-weight: 500;
+  color: #dbeafe;
+  font-size: 0.96rem;
+  font-weight: 600;
   line-height: 1.5;
+  margin: 0;
 }
 
 .welcome-tagline {
-  color: #f1f5f9 !important;
-  font-size: 0.88rem !important;
-  margin-top: 6px;
-  font-weight: 500 !important;
-  opacity: 0.95;
+  color: rgba(241, 245, 249, 0.94) !important;
+  font-size: 0.9rem !important;
+  margin-top: 6px !important;
+  font-weight: 400 !important;
 }
 
 .banner-quick-actions {
   display: flex;
+  align-items: center;
+  flex-wrap: wrap;
   gap: 12px;
 }
 
-.banner-quick-actions .btn-outline {
-  border-color: rgba(255, 255, 255, 0.45);
-  color: #ffffff;
-  backdrop-filter: blur(4px);
+.banner-quick-actions .banner-create-btn {
+  background: #ffffff;
+  color: #142D55;
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 4px 14px rgba(10, 22, 45, 0.24);
+  font-weight: 700;
 }
 
-.banner-quick-actions .btn-outline:hover {
-  background: rgba(255, 255, 255, 0.18);
+.banner-quick-actions .banner-create-btn:hover {
+  background: #f0f7ff;
+  color: #142D55;
+  border-color: #ffffff;
+  box-shadow: 0 6px 18px rgba(10, 22, 45, 0.3);
+}
+
+.banner-quick-actions .banner-ask-btn {
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  color: #ffffff;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.banner-quick-actions .banner-ask-btn:hover {
+  background: rgba(255, 255, 255, 0.24);
   border-color: #ffffff;
   color: #ffffff;
+}
+
+@media (max-width: 768px) {
+  .welcome-banner,
+  .welcome-banner.card,
+  section.welcome-banner {
+    padding: 22px 20px;
+  }
+
+  .welcome-text h2 {
+    font-size: 1.32rem;
+  }
+
+  .banner-quick-actions {
+    width: 100%;
+  }
 }
 
 /* ==========================================================================

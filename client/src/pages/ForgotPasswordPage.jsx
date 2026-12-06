@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../services/api';
 import { Mail, Lock, ArrowRight, AlertCircle, CheckCircle2, ArrowLeft } from 'lucide-react';
-import bitmLogo from '../assets/images/bitm-logo.png';
+import BrandLogo from '../components/BrandLogo';
 import '../styles/auth.css';
 
 const ForgotPasswordPage = () => {
@@ -68,11 +68,11 @@ const ForgotPasswordPage = () => {
     <div className="auth-page">
       <div className="auth-card card">
         <div className="auth-header">
-          <Link to="/" className="auth-logo-link">
-            <img src={bitmLogo} alt="BITM Logo" className="auth-logo" />
+          <Link to="/" className="auth-logo-link" aria-label="Campus Adda">
+            <BrandLogo size="lg" showTagline centered />
           </Link>
           <h2>Reset Password</h2>
-          <p>Recover access to your BITM Student Network account</p>
+          <p>Recover access to your Campus Adda account</p>
         </div>
 
         {error && (

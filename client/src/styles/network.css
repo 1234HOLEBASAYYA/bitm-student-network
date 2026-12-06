@@ -306,8 +306,7 @@
   color: var(--primary);
 }
 
-.net-tab-btn.active::after {
-  content: '';
+.network-tab-underline {
   position: absolute;
   bottom: -2px;
   left: 0;

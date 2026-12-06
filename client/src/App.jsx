@@ -1,5 +1,6 @@
 import React from 'react';
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { MotionConfig, AnimatePresence } from 'motion/react';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { NotificationProvider } from './context/NotificationContext';
 
@@ -9,6 +10,7 @@ import Footer from './components/Footer';
 import ProtectedRoute from './components/ProtectedRoute';
 import FloatingDockNav from './components/FloatingDockNav';
 import ScrollToTop from './components/ScrollToTop';
+import { PageTransition } from './components/motion/MotionSystem';
 
 // Public & Auth Pages
 import LandingPage from './pages/LandingPage';
@@ -44,189 +46,80 @@ const FallbackRedirect = () => {
   return <Navigate to={isAuthenticated ? '/dashboard' : '/'} replace />;
 };
 
+const withPageTransition = (element, isProtected = true, requireAdmin = false) => {
+  const content = <PageTransition>{element}</PageTransition>;
+  if (!isProtected) return content;
+  return <ProtectedRoute requireAdmin={requireAdmin}>{content}</ProtectedRoute>;
+};
+
+const AnimatedRoutes = () => {
+  const location = useLocation();
+  // Group sub-routes (e.g. /messages/:id, /discussions/:id) so in-module navigation stays seamless
+  const routeKey = '/' + (location.pathname.split('/')[1] || '');
+
+  return (
+    <AnimatePresence
+      mode="wait"
+      onExitComplete={() => window.scrollTo({ top: 0, left: 0, behavior: 'instant' })}
+    >
+      <Routes location={location} key={routeKey}>
+        {/* Public Routes */}
+        <Route path="/" element={withPageTransition(<LandingPage />, false)} />
+        <Route path="/motion-demo" element={withPageTransition(<MotionPrimitivesDemoPage />, false)} />
+        <Route path="/login" element={withPageTransition(<LoginPage />, false)} />
+        <Route path="/register" element={withPageTransition(<RegisterPage />, false)} />
+        <Route path="/forgot-password" element={withPageTransition(<ForgotPasswordPage />, false)} />
+
+        {/* Protected Student Routes */}
+        <Route path="/dashboard" element={withPageTransition(<DashboardPage />)} />
+        <Route path="/profile" element={withPageTransition(<ProfilePage />)} />
+        <Route path="/profile/:id" element={withPageTransition(<ProfilePage />)} />
+        <Route path="/explore" element={withPageTransition(<ExploreStudentsPage />)} />
+        <Route path="/connections" element={withPageTransition(<ConnectionsPage />)} />
+        <Route path="/feed" element={withPageTransition(<CommunityFeedPage />)} />
+        <Route path="/posts/:id" element={withPageTransition(<CommunityFeedPage />)} />
+        <Route path="/discussions" element={withPageTransition(<DiscussionsPage />)} />
+        <Route path="/discussions/:id" element={withPageTransition(<DiscussionsPage />)} />
+        <Route path="/projects" element={withPageTransition(<ProjectsPage />)} />
+        <Route path="/projects/:id" element={withPageTransition(<ProjectsPage />)} />
+        <Route path="/opportunities" element={withPageTransition(<OpportunitiesPage />)} />
+        <Route path="/events" element={withPageTransition(<EventsPage />)} />
+        <Route path="/messages" element={withPageTransition(<MessagesPage />)} />
+        <Route path="/messages/:userId" element={withPageTransition(<MessagesPage />)} />
+        <Route path="/notifications" element={withPageTransition(<NotificationsPage />)} />
+        <Route path="/announcements" element={withPageTransition(<AnnouncementsPage />)} />
+        <Route path="/announcements/:id" element={withPageTransition(<AnnouncementsPage />)} />
+        <Route path="/settings" element={withPageTransition(<SettingsPage />)} />
+
+        {/* Admin Only Route */}
+        <Route path="/admin" element={withPageTransition(<AdminDashboardPage />, true, true)} />
+
+        {/* Catch-all redirect */}
+        <Route path="*" element={<FallbackRedirect />} />
+      </Routes>
+    </AnimatePresence>
+  );
+};
+
 function App() {
   return (
-    <Router>
-      <ScrollToTop />
-      <AuthProvider>
-        <NotificationProvider>
-          <div className="app-container">
-            <Navbar />
-            <div className="main-content">
-              <Routes>
-                {/* Public Routes */}
-                <Route path="/" element={<LandingPage />} />
-                <Route path="/motion-demo" element={<MotionPrimitivesDemoPage />} />
-                <Route path="/login" element={<LoginPage />} />
-                <Route path="/register" element={<RegisterPage />} />
-                <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-
-                {/* Protected Student Routes */}
-                <Route
-                  path="/dashboard"
-                  element={
-                    <ProtectedRoute>
-                      <DashboardPage />
-                    </ProtectedRoute>
-                  }
-                />
-                <Route
-                  path="/profile"
-                  element={
-                    <ProtectedRoute>
-                      <ProfilePage />
-                    </ProtectedRoute>
-                  }
-                />
-                <Route
-                  path="/profile/:id"
-                  element={
-                    <ProtectedRoute>
-                      <ProfilePage />
-                    </ProtectedRoute>
-                  }
-                />
-                <Route
-                  path="/explore"
-                  element={
-                    <ProtectedRoute>
-                      <ExploreStudentsPage />
-                    </ProtectedRoute>
-                  }
-                />
-                <Route
-                  path="/connections"
-                  element={
-                    <ProtectedRoute>
-                      <ConnectionsPage />
-                    </ProtectedRoute>
-                  }
-                />
-                <Route
-                  path="/feed"
-                  element={
-                    <ProtectedRoute>
-                      <CommunityFeedPage />
-                    </ProtectedRoute>
-                  }
-                />
-                <Route
-                  path="/posts/:id"
-                  element={
-                    <ProtectedRoute>
-                      <CommunityFeedPage />
-                    </ProtectedRoute>
-                  }
-                />
-                <Route
-                  path="/discussions"
-                  element={
-                    <ProtectedRoute>
-                      <DiscussionsPage />
-                    </ProtectedRoute>
-                  }
-                />
-                <Route
-                  path="/discussions/:id"
-                  element={
-                    <ProtectedRoute>
-                      <DiscussionsPage />
-                    </ProtectedRoute>
-                  }
-                />
-                <Route
-                  path="/projects"
-                  element={
-                    <ProtectedRoute>
-                      <ProjectsPage />
-                    </ProtectedRoute>
-                  }
-                />
-                <Route
-                  path="/projects/:id"
-                  element={
-                    <ProtectedRoute>
-                      <ProjectsPage />
-                    </ProtectedRoute>
-                  }
-                />
-                <Route
-                  path="/opportunities"
-                  element={
-                    <ProtectedRoute>
-                      <OpportunitiesPage />
-                    </ProtectedRoute>
-                  }
-                />
-                <Route
-                  path="/events"
-                  element={
-                    <ProtectedRoute>
-                      <EventsPage />
-                    </ProtectedRoute>
-                  }
-                />
-                <Route
-                  path="/messages"
-                  element={
-                    <ProtectedRoute>
-                      <MessagesPage />
-                    </ProtectedRoute>
-                  }
-                />
-                <Route
-                  path="/messages/:userId"
-                  element={
-                    <ProtectedRoute>
-                      <MessagesPage />
-                    </ProtectedRoute>
-                  }
-                />
-                <Route
-                  path="/notifications"
-                  element={
-                    <ProtectedRoute>
-                      <NotificationsPage />
-                    </ProtectedRoute>
-                  }
-                />
-                <Route
-                  path="/announcements"
-                  element={
-                    <ProtectedRoute>
-                      <AnnouncementsPage />
-                    </ProtectedRoute>
-                  }
-                />
-                <Route
-                  path="/settings"
-                  element={
-                    <ProtectedRoute>
-                      <SettingsPage />
-                    </ProtectedRoute>
-                  }
-                />
-
-                {/* Admin Only Route */}
-                <Route
-                  path="/admin"
-                  element={
-                    <ProtectedRoute requireAdmin={true}>
-                      <AdminDashboardPage />
-                    </ProtectedRoute>
-                  }
-                />
-
-                {/* Catch-all redirect */}
-                <Route path="*" element={<FallbackRedirect />} />
-              </Routes>
+    <MotionConfig reducedMotion="user">
+      <Router>
+        <ScrollToTop />
+        <AuthProvider>
+          <NotificationProvider>
+            <div className="app-container">
+              <Navbar />
+              <div className="main-content">
+                <AnimatedRoutes />
+              </div>
+              <FloatingDockNav />
+              <Footer />
             </div>
-            <FloatingDockNav />
-            <Footer />
-          </div>
-        </NotificationProvider>
-      </AuthProvider>
-    </Router>
+          </NotificationProvider>
+        </AuthProvider>
+      </Router>
+    </MotionConfig>
   );
 }
 

@@ -2,6 +2,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-lg);
+  padding-bottom: 36px;
 }
 
 /* ==========================================================================
@@ -216,6 +217,21 @@
   box-shadow: var(--shadow-hover);
 }
 
+.feed-post-header,
+.feed-post-body,
+.feed-post-stats,
+.feed-post-actions-bar,
+.comments-tray {
+  position: relative;
+  z-index: 1;
+}
+
+.post-avatar-link {
+  display: inline-flex;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
 .feed-post-header {
   display: flex;
   align-items: flex-start;
@@ -338,9 +354,35 @@
   margin-bottom: 4px;
 }
 
+.feed-stat-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+}
+
 .stat-heart-icon {
   color: var(--danger);
   display: inline;
+}
+
+.stat-dislike-icon {
+  color: #475569;
+  display: inline;
+}
+
+.feed-comments-stat-btn {
+  background: transparent;
+  border: none;
+  padding: 0;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.feed-comments-stat-btn:hover {
+  color: var(--primary);
+  text-decoration: underline;
 }
 
 .feed-post-actions-bar {
@@ -385,12 +427,26 @@
 
 .feed-act-btn.liked {
   color: #ef4444;
+  background: rgba(239, 68, 68, 0.08);
 }
 
 .feed-act-btn.liked svg {
   fill: #ef4444 !important;
   color: #ef4444 !important;
   animation: heartPop 0.35s ease-in-out;
+}
+
+.feed-act-btn.disliked {
+  color: #1e3a8a;
+  background: rgba(30, 58, 138, 0.1);
+}
+
+.feed-act-btn.disliked svg {
+  color: #1e3a8a !important;
+}
+
+.feed-act-btn.copied {
+  color: var(--success, #16a34a);
 }
 
 @keyframes heartPop {

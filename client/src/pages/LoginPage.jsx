@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { Lock, Mail, ArrowRight, AlertCircle, Shield, User } from 'lucide-react';
-import bitmLogo from '../assets/images/bitm-logo.png';
+import BrandLogo from '../components/BrandLogo';
 import '../styles/auth.css';
 
 const LoginPage = () => {
@@ -62,11 +62,11 @@ const LoginPage = () => {
     <div className="auth-page">
       <div className="auth-card card">
         <div className="auth-header">
-          <Link to="/" className="auth-logo-link">
-            <img src={bitmLogo} alt="BITM Logo" className="auth-logo" />
+          <Link to="/" className="auth-logo-link" aria-label="Campus Adda">
+            <BrandLogo size="lg" showTagline centered />
           </Link>
           <h2>Welcome Back</h2>
-          <p>Log in to access your BITM student portal</p>
+          <p>Log in to Campus Adda with your BITM student portal credentials</p>
         </div>
 
         {error && (
@@ -163,7 +163,7 @@ const LoginPage = () => {
           <p>
             Don't have an account yet?{' '}
             <Link to="/register" className="auth-highlight-link">
-              Register as BITM Student
+              Join Campus Adda as a BITM Student
             </Link>
           </p>
         </div>

@@ -7,11 +7,10 @@ import UserAvatar from '../components/UserAvatar';
 import api, { resolveMediaUrl } from '../services/api';
 import {
   Users, Flame, HelpCircle, Briefcase, Calendar,
-  ArrowRight, Heart, MessageSquare, ExternalLink, PlusCircle,
+  ArrowRight, Heart, ThumbsDown, MessageSquare, ExternalLink, PlusCircle,
   Sparkles, CheckCircle2, UserCheck, Clock, MapPin, TrendingUp, FolderGit2
 } from 'lucide-react';
 import LoadingSpinner from '../components/LoadingSpinner';
-import { BorderTrail } from '@/components/core/border-trail';
 import { AnimatedNumber } from '@/components/core/animated-number';
 import { Spotlight } from '@/components/core/spotlight';
 import { AnimatedGroup } from '@/components/core/animated-group';
@@ -65,6 +64,32 @@ const DashboardPage = () => {
     }
   };
 
+  const handleTogglePostReaction = async (e, postId, reactionType) => {
+    e?.preventDefault();
+    e?.stopPropagation();
+    try {
+      const endpoint = reactionType === 'dislike' ? 'dislike' : 'like';
+      const res = await api.post(`/posts/${postId}/${endpoint}`);
+      if (res.data.success) {
+        setRecentPosts((prev) =>
+          prev.map((p) =>
+            p._id === postId
+              ? {
+                  ...p,
+                  isLiked: Boolean(res.data.isLiked),
+                  isDisliked: Boolean(res.data.isDisliked),
+                  likesCount: res.data.likesCount,
+                  dislikesCount: res.data.dislikesCount
+                }
+              : p
+          )
+        );
+      }
+    } catch (err) {
+      console.error('Error reacting to post:', err);
+    }
+  };
+
   const completion = user?.profileCompletion || 65;
 
   return (
@@ -77,30 +102,38 @@ const DashboardPage = () => {
         {/* Welcome Banner */}
         <motion.section
           className="welcome-banner card relative overflow-hidden"
-          style={{ position: 'relative', overflow: 'hidden' }}
+          style={{
+            position: 'relative',
+            overflow: 'hidden',
+            background: 'linear-gradient(135deg, #142D55 0%, #1C4487 52%, #2864D9 100%)',
+            color: '#ffffff'
+          }}
           initial={{ opacity: 0, y: -15 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
         >
           <Spotlight size={250} />
           <div className="welcome-text">
-            <h2>Welcome back, {user?.fullName}! 👋</h2>
+            <h2>
+              Welcome back to Campus Adda, {user?.fullName}!{' '}
+              <span role="img" aria-label="waving hand">👋</span>
+            </h2>
             <p>
               {user?.department} • Semester {user?.semester || 1} (Sec {user?.section || 'A'})
             </p>
             <p className="welcome-tagline">
-              Explore today's campus posts, technical discussions, and internship openings across BITM.
+              Your Campus. Your Community. Explore today's campus posts, technical discussions, and internship openings.
             </p>
           </div>
 
           <div className="banner-quick-actions">
             <Magnetic intensity={0.4} range={65}>
-              <Link to="/feed" className="btn btn-secondary btn-sm magnetic-cta">
+              <Link to="/feed" className="btn btn-sm banner-create-btn magnetic-cta">
                 <PlusCircle size={15} /> Create Post
               </Link>
             </Magnetic>
             <Magnetic intensity={0.4} range={65}>
-              <Link to="/discussions" className="btn btn-outline btn-sm magnetic-cta">
+              <Link to="/discussions" className="btn btn-sm banner-ask-btn magnetic-cta">
                 <HelpCircle size={15} /> Ask Question
               </Link>
             </Magnetic>
@@ -151,7 +184,7 @@ const DashboardPage = () => {
           </Link>
         </motion.div>
 
-        {/* Profile Completion Recommendation with Animated Progress Bar & BorderTrail */}
+        {/* Profile Completion Recommendation with Animated Progress Bar */}
         {completion < 100 && (
           <motion.div
             className="completion-callout card relative overflow-hidden"
@@ -160,13 +193,6 @@ const DashboardPage = () => {
             animate={{ opacity: 1, scale: 1 }}
             transition={{ delay: 0.25, duration: 0.45 }}
           >
-            <BorderTrail
-              size={90}
-              style={{
-                background: 'linear-gradient(90deg, #10b981, #3b82f6)',
-                boxShadow: '0 0 25px 12px rgba(16, 185, 129, 0.35)'
-              }}
-            />
             <div className="completion-callout-info" style={{ position: 'relative', zIndex: 2 }}>
               <div className="completion-badge-icon">
                 <Sparkles size={20} />
@@ -254,9 +280,36 @@ const DashboardPage = () => {
                           )}
 
                           <div className="dash-post-footer">
-                            <span className="post-stat">
-                              <Heart size={14} /> {post.likesCount || 0} Likes
-                            </span>
+                            <button
+                              type="button"
+                              className="post-stat"
+                              onClick={(e) => handleTogglePostReaction(e, post._id, 'like')}
+                              style={{
+                                background: 'transparent',
+                                border: 'none',
+                                cursor: 'pointer',
+                                padding: 0,
+                                color: post.isLiked ? '#ef4444' : undefined,
+                                fontWeight: post.isLiked ? 700 : undefined
+                              }}
+                            >
+                              <Heart size={14} fill={post.isLiked ? '#ef4444' : 'none'} /> {post.likesCount || 0} Likes
+                            </button>
+                            <button
+                              type="button"
+                              className="post-stat"
+                              onClick={(e) => handleTogglePostReaction(e, post._id, 'dislike')}
+                              style={{
+                                background: 'transparent',
+                                border: 'none',
+                                cursor: 'pointer',
+                                padding: 0,
+                                color: post.isDisliked ? '#1e3a8a' : undefined,
+                                fontWeight: post.isDisliked ? 700 : undefined
+                              }}
+                            >
+                              <ThumbsDown size={14} /> {post.dislikesCount || 0} Dislikes
+                            </button>
                             <span className="post-stat">
                               <MessageSquare size={14} /> {post.commentsCount || 0} Comments
                             </span>

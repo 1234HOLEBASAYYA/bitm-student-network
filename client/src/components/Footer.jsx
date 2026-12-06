@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { MapPin, Phone, Mail, Globe, ExternalLink, ShieldCheck } from 'lucide-react';
+import BrandLogo from './BrandLogo';
 import '../styles/footer.css';
 
 const Footer = () => {
@@ -8,11 +9,13 @@ const Footer = () => {
     <footer className="footer-wrapper">
       <div className="container footer-container">
         <div className="footer-grid">
-          {/* Col 1: BITM Overview */}
+          {/* Col 1: Campus Adda Overview */}
           <div className="footer-col brand-col">
-            <h3 className="footer-title">BITM Student Network</h3>
+            <div style={{ marginBottom: '12px' }}>
+              <BrandLogo size="md" showTagline darkBg />
+            </div>
             <p className="footer-desc">
-              The official professional networking, academic collaboration, and career development hub for students and faculty of Ballari Institute of Technology and Management.
+              Campus Adda is a modern professional networking, academic collaboration, and career development hub connecting students, mentors, and campus communities starting with Ballari Institute of Technology &amp; Management.
             </p>
             <div className="footer-accreditations">
               <span className="accred-badge"><ShieldCheck size={14} /> NAAC 'A+' Grade</span>
@@ -81,8 +84,8 @@ const Footer = () => {
         </div>
 
         <div className="footer-bottom">
-          <p>© {new Date().getFullYear()} Ballari Institute of Technology &amp; Management (BITM). All rights reserved.</p>
-          <p className="footer-mini-tag">BITM Mini Project | Built with React, Node.js &amp; MongoDB</p>
+          <p>© {new Date().getFullYear()} Campus Adda • Built for Ballari Institute of Technology &amp; Management (BITM). All rights reserved.</p>
+          <p className="footer-mini-tag">Campus Adda — Your Campus. Your Community. | React, Node.js &amp; MongoDB</p>
         </div>
       </div>
     </footer>

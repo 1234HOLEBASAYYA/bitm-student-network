@@ -24,7 +24,7 @@ export const Dock = ({
   const dockRef = useRef(null);
 
   const handleMouseMove = (e) => {
-    mouseX.set(e.pageX);
+    mouseX.set(e.clientX);
   };
 
   const handleMouseLeave = () => {

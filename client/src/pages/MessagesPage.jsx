@@ -8,6 +8,8 @@ import api from '../services/api';
 import {
   MessageSquare, Send, Users, Search, ArrowLeft, AlertCircle
 } from 'lucide-react';
+import { motion } from 'motion/react';
+import { APPLE_EASE, SPRING_SNAPPY } from '../components/motion/MotionSystem';
 import '../styles/messages.css';
 
 const MessagesPage = () => {
@@ -295,8 +297,11 @@ const MessagesPage = () => {
                       const isMe = msg.sender?._id === user._id || msg.sender === user._id;
 
                       return (
-                        <div
+                        <motion.div
                           key={msg._id}
+                          initial={{ opacity: 0, y: 8, scale: 0.98 }}
+                          animate={{ opacity: 1, y: 0, scale: 1 }}
+                          transition={{ duration: 0.2, ease: APPLE_EASE }}
                           className={`message-bubble-row ${isMe ? 'outgoing' : 'incoming'}`}
                         >
                           {!isMe && (
@@ -313,7 +318,7 @@ const MessagesPage = () => {
                               {new Date(msg.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                             </span>
                           </div>
-                        </div>
+                        </motion.div>
                       );
                     })
                   )}
@@ -328,14 +333,16 @@ const MessagesPage = () => {
                     onChange={(e) => setNewMessageText(e.target.value)}
                     className="composer-input"
                   />
-                  <button
+                  <motion.button
                     type="submit"
                     className="btn btn-primary btn-sm composer-send-btn"
                     disabled={sending || !newMessageText.trim()}
                     aria-label="Send message"
+                    whileTap={{ scale: 0.92 }}
+                    transition={SPRING_SNAPPY}
                   >
                     <Send size={16} />
-                  </button>
+                  </motion.button>
                 </form>
               </>
             ) : (

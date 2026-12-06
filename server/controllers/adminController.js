@@ -161,44 +161,73 @@ exports.deleteStudent = async (req, res) => {
 // @access  Private (Admin only)
 exports.createAnnouncement = async (req, res) => {
   try {
-    const { title, content, priority, targetDepartment } = req.body;
+    const {
+      title,
+      content,
+      priority,
+      targetDepartment,
+      targetSemester,
+      status,
+      expiresAt
+    } = req.body;
 
     if (!title || !content) {
       return res.status(400).json({ success: false, message: 'Title and content are required' });
     }
 
+    const cleanDept = (targetDepartment || 'All').trim();
+    const cleanSem = targetSemester !== undefined && targetSemester !== null && String(targetSemester).trim() !== ''
+      ? String(targetSemester).trim()
+      : 'All';
+    const cleanStatus = status === 'draft' ? 'draft' : 'published';
+
     const announcement = await Announcement.create({
       title: title.trim(),
       content: content.trim(),
       priority: priority || 'Normal',
-      targetDepartment: targetDepartment || 'All',
+      targetDepartment: cleanDept,
+      targetSemester: cleanSem,
+      status: cleanStatus,
+      expiresAt: expiresAt || undefined,
       postedBy: req.user._id
     });
 
-    // Notify all students or target department
-    const studentQuery = { role: 'student', status: 'active' };
-    if (targetDepartment && targetDepartment !== 'All') {
-      studentQuery.department = targetDepartment;
-    }
+    const populatedAnnouncement = await Announcement.findById(announcement._id).populate('postedBy', 'fullName');
 
-    const students = await User.find(studentQuery).select('_id');
+    // Notify intended active students only when published
+    if (cleanStatus === 'published') {
+      const studentQuery = { role: 'student', status: 'active' };
+      if (cleanDept && cleanDept !== 'All' && cleanDept !== 'All Students') {
+        studentQuery.department = cleanDept;
+      }
+      if (cleanSem && cleanSem !== 'All' && cleanSem !== 'All Semesters') {
+        const semNum = Number(cleanSem);
+        if (!Number.isNaN(semNum)) {
+          studentQuery.semester = semNum;
+        }
+      }
 
-    if (students.length > 0) {
-      const notifications = students.map(s => ({
-        recipient: s._id,
-        sender: req.user._id,
-        type: 'admin_announcement',
-        message: `Official Announcement: ${title}`,
-        link: '/announcements'
-      }));
+      const students = await User.find(studentQuery).select('_id');
+      const uniqueStudentIds = Array.from(new Set(students.map(s => s._id.toString())));
 
-      await Notification.insertMany(notifications);
+      if (uniqueStudentIds.length > 0) {
+        const link = `/announcements/${announcement._id}`;
+        const notifications = uniqueStudentIds.map(studentId => ({
+          recipient: studentId,
+          sender: req.user._id,
+          type: 'admin_announcement',
+          message: `Official Announcement: ${announcement.title}`,
+          link
+        }));
+
+        await Notification.insertMany(notifications);
+      }
     }
 
     res.status(201).json({
       success: true,
-      message: 'Announcement published and broadcasted to students!',
-      announcement
+      message: 'Announcement published and broadcasted to intended students!',
+      announcement: populatedAnnouncement
     });
   } catch (error) {
     console.error('createAnnouncement error:', error);
@@ -206,21 +235,118 @@ exports.createAnnouncement = async (req, res) => {
   }
 };
 
-// @desc    Get all announcements
+// Build student audience visibility query for announcements
+const buildStudentAnnouncementQuery = (user) => {
+  const now = new Date();
+  const dept = user?.department;
+  const sem = user?.semester !== undefined && user?.semester !== null ? String(user.semester) : null;
+
+  const deptConditions = [
+    { targetDepartment: 'All' },
+    { targetDepartment: 'All Students' },
+    { targetDepartment: { $exists: false } },
+    { targetDepartment: null },
+    { targetDepartment: '' }
+  ];
+  if (dept) {
+    deptConditions.push({ targetDepartment: dept });
+  }
+
+  const semConditions = [
+    { targetSemester: 'All' },
+    { targetSemester: 'All Semesters' },
+    { targetSemester: { $exists: false } },
+    { targetSemester: null },
+    { targetSemester: '' }
+  ];
+  if (sem) {
+    semConditions.push({ targetSemester: sem });
+  }
+
+  return {
+    $and: [
+      {
+        $or: [
+          { status: 'published' },
+          { status: { $exists: false } },
+          { status: null }
+        ]
+      },
+      {
+        $or: [
+          { expiresAt: { $exists: false } },
+          { expiresAt: null },
+          { expiresAt: { $gt: now } }
+        ]
+      },
+      { $or: deptConditions },
+      { $or: semConditions }
+    ]
+  };
+};
+
+// @desc    Get announcements (all for admin, audience-filtered published circulars for students)
 // @route   GET /api/admin/announcements
-// @access  Public / Private
+// @access  Private (Students & Admins)
 exports.getAnnouncements = async (req, res) => {
   try {
-    const announcements = await Announcement.find()
+    const query = req.user.role === 'admin' ? {} : buildStudentAnnouncementQuery(req.user);
+
+    const announcements = await Announcement.find(query)
       .populate('postedBy', 'fullName')
       .sort({ createdAt: -1 });
 
     res.status(200).json({
       success: true,
+      count: announcements.length,
       announcements
     });
   } catch (error) {
+    console.error('getAnnouncements error:', error);
     res.status(500).json({ success: false, message: 'Error retrieving announcements' });
+  }
+};
+
+// @desc    Get single announcement by ID with student audience authorization check
+// @route   GET /api/admin/announcements/:id
+// @access  Private (Students & Admins)
+exports.getAnnouncementById = async (req, res) => {
+  try {
+    const announcement = await Announcement.findById(req.params.id).populate('postedBy', 'fullName');
+    if (!announcement) {
+      return res.status(404).json({ success: false, message: 'Announcement not found' });
+    }
+
+    if (req.user.role !== 'admin') {
+      if (announcement.status && announcement.status !== 'published') {
+        return res.status(403).json({ success: false, message: 'Announcement is not published' });
+      }
+      if (announcement.expiresAt && new Date(announcement.expiresAt) <= new Date()) {
+        return res.status(404).json({ success: false, message: 'Announcement has expired' });
+      }
+      const targetDept = announcement.targetDepartment || 'All';
+      const deptAllowed =
+        targetDept === 'All' ||
+        targetDept === 'All Students' ||
+        targetDept === req.user.department;
+      const targetSem = announcement.targetSemester || 'All';
+      const semAllowed =
+        targetSem === 'All' ||
+        targetSem === 'All Semesters' ||
+        String(targetSem) === String(req.user.semester);
+
+      if (!deptAllowed || !semAllowed) {
+        return res.status(403).json({ success: false, message: 'You are not authorized to view this announcement' });
+      }
+    }
+
+    res.status(200).json({
+      success: true,
+      announcement
+    });
+  } catch (error) {
+    console.error('getAnnouncementById error:', error);
+    res.status(500).json({ success: false, message: 'Error retrieving announcement' });
   }
 };
 
@@ -229,7 +355,11 @@ exports.getAnnouncements = async (req, res) => {
 // @access  Private (Admin only)
 exports.deleteAnnouncement = async (req, res) => {
   try {
-    await Announcement.findByIdAndDelete(req.params.id);
+    const deleted = await Announcement.findByIdAndDelete(req.params.id);
+    if (!deleted) {
+      return res.status(404).json({ success: false, message: 'Announcement not found' });
+    }
+    await Notification.deleteMany({ link: `/announcements/${req.params.id}` });
     res.status(200).json({ success: true, message: 'Announcement deleted' });
   } catch (error) {
     res.status(500).json({ success: false, message: 'Error deleting announcement' });

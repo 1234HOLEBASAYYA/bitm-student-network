@@ -8,6 +8,8 @@ import {
   Briefcase, PlusCircle, Search, Calendar, MapPin, ExternalLink,
   Award, Clock, Building, ShieldCheck, Tag, CheckCircle2, Trash2
 } from 'lucide-react';
+import { motion } from 'motion/react';
+import { StaggerContainer, StaggerItem, SlideUp, APPLE_EASE } from '../components/motion/MotionSystem';
 import '../styles/opportunities.css';
 
 const OpportunitiesPage = () => {
@@ -156,89 +158,96 @@ const OpportunitiesPage = () => {
         {loading ? (
           <LoadingSpinner text="Searching available opportunities..." />
         ) : opportunities.length === 0 ? (
-          <div className="card empty-state">
+          <SlideUp className="card empty-state">
             <Briefcase className="empty-state-icon" />
             <h3>No Opportunities Found</h3>
             <p>No listings match your search filters right now. Check back soon or share an opening you know about.</p>
-          </div>
+          </SlideUp>
         ) : (
-          <div className="opportunities-grid">
+          <StaggerContainer className="opportunities-grid">
             {opportunities.map((opp) => {
               const deadlineDate = new Date(opp.deadline);
               const isExpired = deadlineDate < new Date();
 
               return (
-                <div key={opp._id} className="card opp-card card-hoverable">
-                  <div className="opp-card-top">
-                    <span className="opp-cat-pill">{opp.category}</span>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                      {opp.isOfficial && (
-                        <span className="badge badge-success official-badge">
-                          <ShieldCheck size={13} /> BITM Official
-                        </span>
-                      )}
-                      {(isAdmin || (user && opp.postedBy?._id === user._id)) && (
-                        <button
-                          className="post-action-icon-btn delete"
-                          onClick={() => handleDeleteOpportunity(opp._id)}
-                          title="Delete Opportunity"
-                          style={{ background: 'transparent', border: 'none', color: '#94a3b8', cursor: 'pointer', padding: '4px' }}
-                        >
-                          <Trash2 size={15} />
-                        </button>
-                      )}
-                    </div>
-                  </div>
-
-                  <h3 className="opp-card-title">{opp.title}</h3>
-
-                  <div className="opp-org-row">
-                    <Building size={16} className="opp-icon" />
-                    <strong>{opp.organization}</strong>
-                  </div>
-
-                  <p className="opp-card-desc">{opp.description}</p>
-
-                  <div className="opp-meta-grid">
-                    <div className="meta-item">
-                      <span className="meta-lbl">Eligibility:</span>
-                      <span className="meta-val">{opp.eligibility}</span>
-                    </div>
-
-                    <div className="meta-item">
-                      <span className="meta-lbl">Location:</span>
-                      <span className="meta-val">{opp.location || 'Remote / Hybrid'}</span>
-                    </div>
-
-                    {opp.stipendOrPrize && (
-                      <div className="meta-item">
-                        <span className="meta-lbl">Compensation:</span>
-                        <span className="meta-val highlight">{opp.stipendOrPrize}</span>
+                <StaggerItem key={opp._id}>
+                  <motion.div
+                    className="card opp-card card-hoverable"
+                    style={{ height: '100%' }}
+                    whileHover={{ y: -3, transition: { duration: 0.2, ease: APPLE_EASE } }}
+                  >
+                    <div className="opp-card-top">
+                      <span className="opp-cat-pill">{opp.category}</span>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        {opp.isOfficial && (
+                          <span className="badge badge-success official-badge">
+                            <ShieldCheck size={13} /> BITM Official
+                          </span>
+                        )}
+                        {(isAdmin || (user && opp.postedBy?._id === user._id)) && (
+                          <button
+                            className="post-action-icon-btn delete"
+                            onClick={() => handleDeleteOpportunity(opp._id)}
+                            title="Delete Opportunity"
+                            style={{ background: 'transparent', border: 'none', color: '#94a3b8', cursor: 'pointer', padding: '4px' }}
+                          >
+                            <Trash2 size={15} />
+                          </button>
+                        )}
                       </div>
-                    )}
-                  </div>
-
-                  <div className="opp-card-footer">
-                    <div className="deadline-col">
-                      <Clock size={14} />
-                      <span className={isExpired ? 'text-danger' : ''}>
-                        Last Date: {deadlineDate.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}
-                      </span>
                     </div>
 
-                    <a
-                      href={opp.applyLink}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="btn btn-primary btn-sm"
-                    >
-                      Apply Now <ExternalLink size={14} />
-                    </a>
-                  </div>
-                </div>
+                    <h3 className="opp-card-title">{opp.title}</h3>
+
+                    <div className="opp-org-row">
+                      <Building size={16} className="opp-icon" />
+                      <strong>{opp.organization}</strong>
+                    </div>
+
+                    <p className="opp-card-desc">{opp.description}</p>
+
+                    <div className="opp-meta-grid">
+                      <div className="meta-item">
+                        <span className="meta-lbl">Eligibility:</span>
+                        <span className="meta-val">{opp.eligibility}</span>
+                      </div>
+
+                      <div className="meta-item">
+                        <span className="meta-lbl">Location:</span>
+                        <span className="meta-val">{opp.location || 'Remote / Hybrid'}</span>
+                      </div>
+
+                      {opp.stipendOrPrize && (
+                        <div className="meta-item">
+                          <span className="meta-lbl">Compensation:</span>
+                          <span className="meta-val highlight">{opp.stipendOrPrize}</span>
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="opp-card-footer">
+                      <div className="deadline-col">
+                        <Clock size={14} />
+                        <span className={isExpired ? 'text-danger' : ''}>
+                          Last Date: {deadlineDate.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}
+                        </span>
+                      </div>
+
+                      <motion.a
+                        href={opp.applyLink}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="btn btn-primary btn-sm"
+                        whileTap={{ scale: 0.96 }}
+                      >
+                        Apply Now <ExternalLink size={14} />
+                      </motion.a>
+                    </div>
+                  </motion.div>
+                </StaggerItem>
               );
             })}
-          </div>
+          </StaggerContainer>
         )}
 
         {/* POST OPPORTUNITY MODAL */}

@@ -6,6 +6,8 @@ import Modal from '../components/Modal';
 import LoadingSpinner from '../components/LoadingSpinner';
 import UserAvatar from '../components/UserAvatar';
 import api, { resolveMediaUrl } from '../services/api';
+import { motion, AnimatePresence } from 'motion/react';
+import { APPLE_EASE, SPRING_SNAPPY } from '../components/motion/MotionSystem';
 import {
   User, Mail, Phone, MapPin, ExternalLink,
   Edit3, Plus, Trash2, Award, Briefcase, GraduationCap, CheckCircle2,
@@ -405,33 +407,41 @@ const ProfilePage = () => {
           </div>
         </div>
 
-        {/* Profile Tabs Navigation */}
+        {/* Profile Tabs Navigation with animated underline */}
         <div className="profile-nav-tabs">
-          <button
-            className={`tab-btn ${activeTab === 'about' ? 'active' : ''}`}
-            onClick={() => setActiveTab('about')}
-          >
-            About &amp; Skills
-          </button>
-          <button
-            className={`tab-btn ${activeTab === 'projects' ? 'active' : ''}`}
-            onClick={() => setActiveTab('projects')}
-          >
-            Projects ({profile.projects?.length || 0})
-          </button>
-          <button
-            className={`tab-btn ${activeTab === 'achievements' ? 'active' : ''}`}
-            onClick={() => setActiveTab('achievements')}
-          >
-            Achievements ({profile.achievements?.length || 0})
-          </button>
-          <button
-            className={`tab-btn ${activeTab === 'certifications' ? 'active' : ''}`}
-            onClick={() => setActiveTab('certifications')}
-          >
-            Certifications ({profile.certifications?.length || 0})
-          </button>
+          {[
+            { id: 'about', label: 'About & Skills' },
+            { id: 'projects', label: `Projects (${profile.projects?.length || 0})` },
+            { id: 'achievements', label: `Achievements (${profile.achievements?.length || 0})` },
+            { id: 'certifications', label: `Certifications (${profile.certifications?.length || 0})` }
+          ].map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              className={`tab-btn ${activeTab === tab.id ? 'active' : ''}`}
+              onClick={() => setActiveTab(tab.id)}
+            >
+              <span>{tab.label}</span>
+              {activeTab === tab.id && (
+                <motion.span
+                  layoutId="profile-tab-indicator"
+                  className="profile-tab-indicator"
+                  transition={SPRING_SNAPPY}
+                />
+              )}
+            </button>
+          ))}
         </div>
+
+        {/* Animated Tab Switching */}
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={activeTab}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.2, ease: APPLE_EASE }}
+          >
 
         {/* Tab 1: About & Skills */}
         {activeTab === 'about' && (
@@ -673,6 +683,8 @@ const ProfilePage = () => {
             </div>
           </div>
         )}
+          </motion.div>
+        </AnimatePresence>
 
         {/* EDIT PROFILE MODAL */}
         <Modal

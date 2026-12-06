@@ -5,7 +5,7 @@ import {
   User, Mail, Hash, Lock, Building, Calendar, Layers,
   Code, Heart, ArrowRight, AlertCircle, CheckCircle2
 } from 'lucide-react';
-import bitmLogo from '../assets/images/bitm-logo.png';
+import BrandLogo from '../components/BrandLogo';
 import '../styles/auth.css';
 
 const RegisterPage = () => {
@@ -94,11 +94,11 @@ const RegisterPage = () => {
     <div className="auth-page register-page">
       <div className="auth-card register-card card">
         <div className="auth-header">
-          <Link to="/" className="auth-logo-link">
-            <img src={bitmLogo} alt="BITM Logo" className="auth-logo" />
+          <Link to="/" className="auth-logo-link" aria-label="Campus Adda">
+            <BrandLogo size="lg" showTagline centered />
           </Link>
-          <h2>Student Registration</h2>
-          <p>Create your verified BITM student networking account</p>
+          <h2>Join Campus Adda</h2>
+          <p>Create your Campus Adda profile using your verified BITM student credentials</p>
         </div>
 
         {error && (
@@ -294,7 +294,7 @@ const RegisterPage = () => {
 
         <div className="auth-footer">
           <p>
-            Already have a BITM student account?{' '}
+            Already have a Campus Adda account?{' '}
             <Link to="/login" className="auth-highlight-link">
               Log in here
             </Link>

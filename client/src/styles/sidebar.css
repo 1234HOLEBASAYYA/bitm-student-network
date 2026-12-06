@@ -128,6 +128,15 @@
 /* ==========================================================================
    Sidebar Navigation Links (Smooth hover & active indicator)
    ========================================================================== */
+.sidebar-section-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: var(--text-muted);
+  padding: 0 12px 6px;
+}
+
 .sidebar-nav {
   display: flex;
   flex-direction: column;
@@ -156,8 +165,7 @@
   overflow: hidden;
 }
 
-.sidebar-link::before {
-  content: '';
+.sidebar-active-bar {
   position: absolute;
   left: 0;
   top: 15%;
@@ -165,9 +173,6 @@
   width: 3.5px;
   background-color: var(--primary);
   border-radius: 0 4px 4px 0;
-  transform: scaleY(0);
-  transition: transform var(--transition-fast);
-  transform-origin: center;
 }
 
 .sidebar-link:hover {
@@ -180,10 +185,6 @@
   background: var(--bg-highlight);
   color: var(--primary);
   font-weight: 700;
-}
-
-.sidebar-link.active::before {
-  transform: scaleY(1);
 }
 
 .sidebar-link-icon {
@@ -231,4 +232,10 @@
   background: var(--danger-bg);
   color: var(--danger);
   transform: none;
+}
+
+@media (max-width: 992px) {
+  .sidebar-wrapper {
+    display: none;
+  }
 }

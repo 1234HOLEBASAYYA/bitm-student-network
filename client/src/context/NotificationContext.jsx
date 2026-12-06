@@ -5,7 +5,7 @@ import { useAuth } from './AuthContext';
 const NotificationContext = createContext();
 
 export const NotificationProvider = ({ children }) => {
-  const { isAuthenticated } = useAuth();
+  const { user, isAuthenticated } = useAuth();
   const [unreadCount, setUnreadCount] = useState(0);
   const [notifications, setNotifications] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -47,7 +47,7 @@ export const NotificationProvider = ({ children }) => {
   };
 
   useEffect(() => {
-    if (isAuthenticated) {
+    if (isAuthenticated && user?._id) {
       fetchNotifications();
       // Light polling every 60 seconds for notifications
       const interval = setInterval(fetchNotifications, 60000);
@@ -56,7 +56,7 @@ export const NotificationProvider = ({ children }) => {
       setNotifications([]);
       setUnreadCount(0);
     }
-  }, [isAuthenticated]);
+  }, [isAuthenticated, user?._id]);
 
   return (
     <NotificationContext.Provider

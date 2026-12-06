@@ -8,6 +8,8 @@ import {
   Calendar, Clock, MapPin, Users, PlusCircle, ExternalLink,
   Check, Heart, Trash2, Edit3, Building
 } from 'lucide-react';
+import { motion } from 'motion/react';
+import { StaggerContainer, StaggerItem, SlideUp, APPLE_EASE, SPRING_SNAPPY } from '../components/motion/MotionSystem';
 import '../styles/events.css';
 
 const EventsPage = () => {
@@ -139,121 +141,138 @@ const EventsPage = () => {
           )}
         </div>
 
-        {/* Timeframe Filter Bar */}
+        {/* Timeframe Filter Bar with animated active bar */}
         <div className="events-timeframe-bar">
-          <button
-            className={`time-tab-btn ${timeframe === 'upcoming' ? 'active' : ''}`}
-            onClick={() => setTimeframe('upcoming')}
-          >
-            Upcoming Events
-          </button>
-          <button
-            className={`time-tab-btn ${timeframe === 'past' ? 'active' : ''}`}
-            onClick={() => setTimeframe('past')}
-          >
-            Past Events
-          </button>
+          {[
+            { id: 'upcoming', label: 'Upcoming Events' },
+            { id: 'past', label: 'Past Events' }
+          ].map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              className={`time-tab-btn ${timeframe === tab.id ? 'active' : ''}`}
+              onClick={() => setTimeframe(tab.id)}
+            >
+              <span>{tab.label}</span>
+              {timeframe === tab.id && (
+                <motion.span
+                  layoutId="events-tab-underline"
+                  className="events-tab-underline"
+                  transition={SPRING_SNAPPY}
+                />
+              )}
+            </button>
+          ))}
         </div>
 
         {/* Events Grid */}
         {loading ? (
           <LoadingSpinner text="Fetching events schedule..." />
         ) : events.length === 0 ? (
-          <div className="card empty-state">
+          <SlideUp className="card empty-state">
             <Calendar className="empty-state-icon" />
             <h3>No Events Scheduled</h3>
             <p>There are no {timeframe} events listed currently. Check back soon for fresh workshop notices!</p>
-          </div>
+          </SlideUp>
         ) : (
-          <div className="events-cards-grid">
+          <StaggerContainer className="events-cards-grid">
             {events.map((evt) => {
               const eventDate = new Date(evt.date);
 
               return (
-                <div key={evt._id} className="card event-item-card card-hoverable">
-                  {evt.bannerImage && resolveMediaUrl(evt.bannerImage) && (
-                    <div className="event-banner-box">
-                      <img
-                        src={resolveMediaUrl(evt.bannerImage)}
-                        alt={evt.title}
-                        className="event-banner-img"
-                        onError={(e) => {
-                          if (e.currentTarget.parentElement) {
-                            e.currentTarget.parentElement.style.display = 'none';
-                          }
-                        }}
-                      />
-                    </div>
-                  )}
+                <StaggerItem key={evt._id}>
+                  <motion.div
+                    className="card event-item-card card-hoverable"
+                    style={{ height: '100%' }}
+                    whileHover={{ y: -3, transition: { duration: 0.2, ease: APPLE_EASE } }}
+                  >
+                    {evt.bannerImage && resolveMediaUrl(evt.bannerImage) && (
+                      <div className="event-banner-box">
+                        <img
+                          src={resolveMediaUrl(evt.bannerImage)}
+                          alt={evt.title}
+                          className="event-banner-img"
+                          onError={(e) => {
+                            if (e.currentTarget.parentElement) {
+                              e.currentTarget.parentElement.style.display = 'none';
+                            }
+                          }}
+                        />
+                      </div>
+                    )}
 
-                  <div className="event-item-content">
-                    <div className="event-top-line">
-                      <span className="badge badge-primary">{evt.eventType}</span>
-                      {isAdmin && (
-                        <button
-                          className="event-del-btn"
-                          onClick={() => handleDeleteEvent(evt._id)}
-                          title="Delete Event"
+                    <div className="event-item-content">
+                      <div className="event-top-line">
+                        <span className="badge badge-primary">{evt.eventType}</span>
+                        {isAdmin && (
+                          <button
+                            className="event-del-btn"
+                            onClick={() => handleDeleteEvent(evt._id)}
+                            title="Delete Event"
+                          >
+                            <Trash2 size={15} />
+                          </button>
+                        )}
+                      </div>
+
+                      <h3 className="event-title">{evt.title}</h3>
+                      <p className="event-desc">{evt.description}</p>
+
+                      <div className="event-details-box">
+                        <div className="event-detail-row">
+                          <Clock size={15} className="detail-icon" />
+                          <span>
+                            {eventDate.toLocaleDateString(undefined, {
+                              weekday: 'short',
+                              month: 'short',
+                              day: 'numeric',
+                              year: 'numeric'
+                            })}{' '}
+                            at{' '}
+                            {eventDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                          </span>
+                        </div>
+
+                        <div className="event-detail-row">
+                          <MapPin size={15} className="detail-icon" />
+                          <span>{evt.venue}</span>
+                        </div>
+
+                        <div className="event-detail-row">
+                          <Building size={15} className="detail-icon" />
+                          <span>Organizer: {evt.organizer}</span>
+                        </div>
+                      </div>
+
+                      <div className="event-footer-actions">
+                        <motion.button
+                          className={`btn ${evt.isInterested ? 'btn-success' : 'btn-outline-primary'} btn-sm`}
+                          onClick={() => handleToggleInterest(evt._id)}
+                          whileTap={{ scale: 0.94 }}
+                          transition={SPRING_SNAPPY}
                         >
-                          <Trash2 size={15} />
-                        </button>
-                      )}
-                    </div>
+                          <Heart size={14} fill={evt.isInterested ? '#ffffff' : 'none'} />
+                          {evt.isInterested ? 'Interested' : 'RSVP / Interested'} ({evt.interestedCount || 0})
+                        </motion.button>
 
-                    <h3 className="event-title">{evt.title}</h3>
-                    <p className="event-desc">{evt.description}</p>
-
-                    <div className="event-details-box">
-                      <div className="event-detail-row">
-                        <Clock size={15} className="detail-icon" />
-                        <span>
-                          {eventDate.toLocaleDateString(undefined, {
-                            weekday: 'short',
-                            month: 'short',
-                            day: 'numeric',
-                            year: 'numeric'
-                          })}{' '}
-                          at{' '}
-                          {eventDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                        </span>
-                      </div>
-
-                      <div className="event-detail-row">
-                        <MapPin size={15} className="detail-icon" />
-                        <span>{evt.venue}</span>
-                      </div>
-
-                      <div className="event-detail-row">
-                        <Building size={15} className="detail-icon" />
-                        <span>Organizer: {evt.organizer}</span>
+                        {evt.registrationLink && (
+                          <motion.a
+                            href={evt.registrationLink}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="btn btn-primary btn-sm"
+                            whileTap={{ scale: 0.95 }}
+                          >
+                            Register Link <ExternalLink size={13} />
+                          </motion.a>
+                        )}
                       </div>
                     </div>
-
-                    <div className="event-footer-actions">
-                      <button
-                        className={`btn ${evt.isInterested ? 'btn-success' : 'btn-outline-primary'} btn-sm`}
-                        onClick={() => handleToggleInterest(evt._id)}
-                      >
-                        <Heart size={14} fill={evt.isInterested ? '#ffffff' : 'none'} />
-                        {evt.isInterested ? 'Interested' : 'RSVP / Interested'} ({evt.interestedCount || 0})
-                      </button>
-
-                      {evt.registrationLink && (
-                        <a
-                          href={evt.registrationLink}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="btn btn-primary btn-sm"
-                        >
-                          Register Link <ExternalLink size={13} />
-                        </a>
-                      )}
-                    </div>
-                  </div>
-                </div>
+                  </motion.div>
+                </StaggerItem>
               );
             })}
-          </div>
+          </StaggerContainer>
         )}
 
         {/* ADD EVENT MODAL */}

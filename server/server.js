@@ -41,7 +41,7 @@ app.use('/api/admin', require('./routes/adminRoutes'));
 app.get('/api/health', (req, res) => {
   res.status(200).json({
     status: 'healthy',
-    message: 'BITM Student Network API is up and running!',
+    message: 'Campus Adda API is up and running!',
     timestamp: new Date().toISOString()
   });
 });
@@ -67,7 +67,7 @@ const PORT = process.env.PORT || 5000;
 
 app.listen(PORT, () => {
   console.log(`=========================================`);
-  console.log(`BITM Student Network Backend Running`);
+  console.log(`Campus Adda Backend Running`);
   console.log(`Server listening on port ${PORT}`);
   console.log(`API URL: http://localhost:${PORT}/api`);
   console.log(`Environment: ${process.env.NODE_ENV || 'development'}`);

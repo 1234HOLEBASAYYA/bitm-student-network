@@ -76,18 +76,14 @@
   align-items: center;
 }
 
-.nav-link::after {
-  content: '';
+.nav-active-underline {
   position: absolute;
-  bottom: 0px;
-  left: 12px;
-  right: 12px;
+  bottom: 0;
+  left: 10px;
+  right: 10px;
   height: 2.5px;
   background-color: var(--primary);
   border-radius: 2px 2px 0 0;
-  transform: scaleX(0);
-  transition: transform var(--transition-fast);
-  transform-origin: center;
 }
 
 .nav-link:hover {
@@ -99,10 +95,6 @@
   color: var(--primary);
   background-color: var(--bg-highlight);
   font-weight: 700;
-}
-
-.nav-link.active::after {
-  transform: scaleX(1);
 }
 
 .nav-actions {

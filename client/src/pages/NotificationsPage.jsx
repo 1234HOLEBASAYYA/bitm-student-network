@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import LoadingSpinner from '../components/LoadingSpinner';
 import { resolveNotificationLink } from '../utils/notificationHelper';
+import { StaggerContainer, StaggerItem, SlideUp } from '../components/motion/MotionSystem';
 
 const NotificationsPage = () => {
   const { notifications, unreadCount, loading, markAllAsRead, markAsRead } = useNotifications();
@@ -60,62 +61,63 @@ const NotificationsPage = () => {
             <p>You have caught up with all campus alerts, connection requests, and messages!</p>
           </div>
         ) : (
-          <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
+          <StaggerContainer className="card" style={{ padding: 0, overflow: 'hidden' }} stagger={0.035}>
             {notifications.map((n) => (
-              <div
-                key={n._id}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '16px',
-                  padding: '16px 24px',
-                  borderBottom: '1px solid #f1f5f9',
-                  background: n.read ? '#ffffff' : '#f0f7ff',
-                  cursor: 'pointer',
-                  transition: 'background 0.2s ease'
-                }}
-                onClick={() => {
-                  markAsRead(n._id);
-                  const target = resolveNotificationLink(n);
-                  navigate(target);
-                }}
-              >
+              <StaggerItem key={n._id}>
                 <div
                   style={{
-                    width: '40px',
-                    height: '40px',
-                    borderRadius: '50%',
-                    background: '#ffffff',
-                    border: '1px solid #e2e8f0',
                     display: 'flex',
                     alignItems: 'center',
-                    justifyContent: 'center',
-                    flexShrink: 0
+                    gap: '16px',
+                    padding: '16px 24px',
+                    borderBottom: '1px solid #f1f5f9',
+                    background: n.read ? '#ffffff' : '#f0f7ff',
+                    cursor: 'pointer',
+                    transition: 'background 0.2s ease'
+                  }}
+                  onClick={() => {
+                    markAsRead(n._id);
+                    const target = resolveNotificationLink(n);
+                    navigate(target);
                   }}
                 >
-                  {getNotificationIcon(n.type)}
-                </div>
+                  <div
+                    style={{
+                      width: '40px',
+                      height: '40px',
+                      borderRadius: '50%',
+                      background: '#ffffff',
+                      border: '1px solid #e2e8f0',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      flexShrink: 0
+                    }}
+                  >
+                    {getNotificationIcon(n.type)}
+                  </div>
 
-                <div style={{ flex: 1 }}>
-                  <p style={{ fontSize: '0.92rem', color: '#1e293b', fontWeight: n.read ? 500 : 700, margin: 0 }}>
-                    {n.message}
-                  </p>
-                  <span style={{ fontSize: '0.75rem', color: '#94a3b8' }}>
-                    {new Date(n.createdAt).toLocaleDateString(undefined, {
-                      month: 'short',
-                      day: 'numeric',
-                      hour: '2-digit',
-                      minute: '2-digit'
-                    })}
-                  </span>
-                </div>
+                  <div style={{ flex: 1 }}>
+                    <p style={{ fontSize: '0.92rem', color: '#1e293b', fontWeight: n.read ? 500 : 700, margin: 0 }}>
+                      {n.message}
+                    </p>
+                    <span style={{ fontSize: '0.75rem', color: '#94a3b8' }}>
+                      {new Date(n.createdAt).toLocaleDateString(undefined, {
+                        month: 'short',
+                        day: 'numeric',
+                        hour: '2-digit',
+                        minute: '2-digit'
+                      })}
+                    </span>
+                  </div>
 
-                {n.link && (
-                  <ArrowRight size={16} style={{ color: '#94a3b8' }} />
-                )}
-              </div>
+                  {n.link && (
+                    <ArrowRight size={16} style={{ color: '#94a3b8' }} />
+                  )}
+                </div>
+              </StaggerItem>
             ))}
-          </div>
+          </StaggerContainer>
         )}
       </main>
     </div>

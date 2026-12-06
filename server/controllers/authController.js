@@ -108,7 +108,7 @@ exports.register = async (req, res) => {
 
     res.status(201).json({
       success: true,
-      message: 'Registration successful! Welcome to the BITM Student Network.',
+      message: 'Registration successful! Welcome to Campus Adda.',
       token,
       user: safeUser
     });

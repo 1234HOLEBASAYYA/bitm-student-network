@@ -1,7 +1,7 @@
 {
-  "name": "bitm-student-network-server",
+  "name": "campus-adda-server",
   "version": "1.0.0",
-  "description": "Backend API for BITM Student Network",
+  "description": "Backend API for Campus Adda (BITM Student Community)",
   "main": "server.js",
   "type": "commonjs",
   "scripts": {

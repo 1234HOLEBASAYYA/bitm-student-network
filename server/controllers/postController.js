@@ -3,6 +3,25 @@ const Comment = require('../models/Comment');
 const Notification = require('../models/Notification');
 const Connection = require('../models/Connection');
 
+/**
+ * Formats a Post document with deduplicated reaction counts and per-user active flags.
+ */
+const formatPostForUser = (post, user) => {
+  const pObj = typeof post.toObject === 'function' ? post.toObject() : { ...post };
+  const userIdStr = user?._id ? user._id.toString() : null;
+
+  const uniqueLikes = Array.from(new Set((post.likes || []).map(id => id.toString())));
+  const uniqueDislikes = Array.from(new Set((post.dislikes || []).map(id => id.toString())));
+
+  pObj.likes = uniqueLikes;
+  pObj.dislikes = uniqueDislikes;
+  pObj.likesCount = uniqueLikes.length;
+  pObj.dislikesCount = uniqueDislikes.length;
+  pObj.isLiked = userIdStr ? uniqueLikes.includes(userIdStr) : false;
+  pObj.isDisliked = userIdStr ? uniqueDislikes.includes(userIdStr) : false;
+  return pObj;
+};
+
 // @desc    Get all posts (Community Feed)
 // @route   GET /api/posts
 // @access  Public / Private
@@ -37,13 +56,8 @@ exports.getPosts = async (req, res) => {
       .skip(skip)
       .limit(Number(limit));
 
-    // Map whether currently logged in user has liked each post
-    const formatted = posts.map(post => {
-      const pObj = post.toObject();
-      pObj.likesCount = post.likes ? post.likes.length : 0;
-      pObj.isLiked = req.user && post.likes ? post.likes.some(id => id.toString() === req.user._id.toString()) : false;
-      return pObj;
-    });
+    // Map whether currently logged in user has liked/disliked each post
+    const formatted = posts.map(post => formatPostForUser(post, req.user));
 
     res.status(200).json({
       success: true,
@@ -75,9 +89,7 @@ exports.getPostById = async (req, res) => {
       .populate('author', 'fullName usn department profilePicture')
       .sort({ createdAt: 1 });
 
-    const pObj = post.toObject();
-    pObj.likesCount = post.likes ? post.likes.length : 0;
-    pObj.isLiked = req.user && post.likes ? post.likes.some(id => id.toString() === req.user._id.toString()) : false;
+    const pObj = formatPostForUser(post, req.user);
     pObj.comments = comments;
 
     res.status(200).json({
@@ -115,9 +127,7 @@ exports.createPost = async (req, res) => {
     const populated = await Post.findById(post._id)
       .populate('author', 'fullName usn department profilePicture headline');
 
-    const pObj = populated.toObject();
-    pObj.likesCount = 0;
-    pObj.isLiked = false;
+    const pObj = formatPostForUser(populated, req.user);
 
     res.status(201).json({
       success: true,
@@ -153,7 +163,7 @@ exports.updatePost = async (req, res) => {
     res.status(200).json({
       success: true,
       message: 'Post updated successfully',
-      post: populated
+      post: formatPostForUser(populated, req.user)
     });
   } catch (error) {
     res.status(500).json({ success: false, message: 'Error updating post' });
@@ -184,43 +194,87 @@ exports.deletePost = async (req, res) => {
   }
 };
 
-// @desc    Like or Unlike post
+// @desc    Like or Unlike post (uses authenticated req.user._id only)
 // @route   POST /api/posts/:id/like
 // @access  Private
 exports.likePost = async (req, res) => {
   try {
-    const post = await Post.findById(req.params.id);
-    if (!post) return res.status(404).json({ success: false, message: 'Post not found' });
+    const existing = await Post.findById(req.params.id).select('author likes dislikes');
+    if (!existing) return res.status(404).json({ success: false, message: 'Post not found' });
 
     const userIdStr = req.user._id.toString();
-    const hasLiked = post.likes.some(id => id.toString() === userIdStr);
+    const hasLiked = (existing.likes || []).some(id => id.toString() === userIdStr);
 
-    if (hasLiked) {
-      post.likes = post.likes.filter(id => id.toString() !== userIdStr);
-    } else {
-      post.likes.push(req.user._id);
+    const updateQuery = hasLiked
+      ? { $pull: { likes: req.user._id } }
+      : { $addToSet: { likes: req.user._id }, $pull: { dislikes: req.user._id } };
 
-      // Create notification for post author if not liking own post
-      if (post.author.toString() !== userIdStr) {
+    const updated = await Post.findByIdAndUpdate(existing._id, updateQuery, { new: true });
+
+    if (!hasLiked && existing.author.toString() !== userIdStr) {
+      const existingNotif = await Notification.findOne({
+        recipient: existing.author,
+        sender: req.user._id,
+        type: 'post_like',
+        link: `/posts/${existing._id}`,
+        read: false
+      });
+      if (!existingNotif) {
         await Notification.create({
-          recipient: post.author,
+          recipient: existing.author,
           sender: req.user._id,
           type: 'post_like',
           message: `${req.user.fullName} liked your post.`,
-          link: `/posts/${post._id}`
+          link: `/posts/${existing._id}`
         });
       }
     }
 
-    await post.save();
+    const formatted = formatPostForUser(updated, req.user);
 
     res.status(200).json({
       success: true,
-      isLiked: !hasLiked,
-      likesCount: post.likes.length
+      postId: updated._id.toString(),
+      isLiked: formatted.isLiked,
+      isDisliked: formatted.isDisliked,
+      likesCount: formatted.likesCount,
+      dislikesCount: formatted.dislikesCount
     });
   } catch (error) {
+    console.error('likePost error:', error);
     res.status(500).json({ success: false, message: 'Error reacting to post' });
+  }
+};
+
+// @desc    Dislike or Remove Dislike on post (uses authenticated req.user._id only)
+// @route   POST /api/posts/:id/dislike
+// @access  Private
+exports.dislikePost = async (req, res) => {
+  try {
+    const existing = await Post.findById(req.params.id).select('author likes dislikes');
+    if (!existing) return res.status(404).json({ success: false, message: 'Post not found' });
+
+    const userIdStr = req.user._id.toString();
+    const hasDisliked = (existing.dislikes || []).some(id => id.toString() === userIdStr);
+
+    const updateQuery = hasDisliked
+      ? { $pull: { dislikes: req.user._id } }
+      : { $addToSet: { dislikes: req.user._id }, $pull: { likes: req.user._id } };
+
+    const updated = await Post.findByIdAndUpdate(existing._id, updateQuery, { new: true });
+    const formatted = formatPostForUser(updated, req.user);
+
+    res.status(200).json({
+      success: true,
+      postId: updated._id.toString(),
+      isLiked: formatted.isLiked,
+      isDisliked: formatted.isDisliked,
+      likesCount: formatted.likesCount,
+      dislikesCount: formatted.dislikesCount
+    });
+  } catch (error) {
+    console.error('dislikePost error:', error);
+    res.status(500).json({ success: false, message: 'Error disliking post' });
   }
 };
 

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import { useAuth } from '../context/AuthContext';
@@ -8,7 +8,7 @@ import Modal from '../components/Modal';
 import UserAvatar from '../components/UserAvatar';
 import api, { resolveMediaUrl } from '../services/api';
 import {
-  Flame, Heart, MessageSquare, Share2, Image, Send, MoreVertical,
+  Flame, Heart, ThumbsDown, MessageSquare, Share2, Image, Send, MoreVertical,
   Trash2, Edit3, Check, Filter, Sparkles, User, Tag
 } from 'lucide-react';
 import { ScrollProgress } from '@/components/core/scroll-progress';
@@ -38,6 +38,11 @@ const CommunityFeedPage = () => {
   const [commentText, setCommentText] = useState('');
   const [commentsMap, setCommentsMap] = useState({}); // postId -> comments[]
   const [loadingComments, setLoadingComments] = useState({});
+
+  // Reaction & share interaction states per post
+  const [reactingPostIds, setReactingPostIds] = useState({});
+  const [copiedPostId, setCopiedPostId] = useState(null);
+  const scrolledTargetRef = useRef(null);
 
   // Edit Post Modal
   const [editingPost, setEditingPost] = useState(null);
@@ -85,19 +90,26 @@ const CommunityFeedPage = () => {
   };
 
   useEffect(() => {
+    setActiveCommentPostId(null);
+    setCommentsMap({});
     fetchPosts();
-  }, [filterMode, categoryFilter, targetPostId]);
+  }, [filterMode, categoryFilter, targetPostId, user?._id]);
 
-  // Auto-scroll to target post when loaded
+  // Auto-scroll to target post only once when /posts/:id is initially loaded
   useEffect(() => {
-    if (targetPostId && posts.length > 0) {
-      const timer = setTimeout(() => {
-        const el = document.getElementById(`post-${targetPostId}`);
-        if (el) {
+    if (!targetPostId) {
+      scrolledTargetRef.current = null;
+      return;
+    }
+    if (posts.length > 0 && scrolledTargetRef.current !== targetPostId) {
+      const el = document.getElementById(`post-${targetPostId}`);
+      if (el) {
+        scrolledTargetRef.current = targetPostId;
+        const timer = setTimeout(() => {
           el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        }
-      }, 300);
-      return () => clearTimeout(timer);
+        }, 300);
+        return () => clearTimeout(timer);
+      }
     }
   }, [targetPostId, posts]);
 
@@ -140,31 +152,73 @@ const CommunityFeedPage = () => {
     }
   };
 
+  // Apply returned post reaction state cleanly without modifying author or navigating
+  const applyReactionUpdate = (postId, data) => {
+    setPosts((prev) =>
+      prev.map((p) =>
+        p._id === postId
+          ? {
+              ...p,
+              isLiked: Boolean(data.isLiked),
+              isDisliked: Boolean(data.isDisliked),
+              likesCount: typeof data.likesCount === 'number' ? data.likesCount : p.likesCount,
+              dislikesCount: typeof data.dislikesCount === 'number' ? data.dislikesCount : p.dislikesCount
+            }
+          : p
+      )
+    );
+  };
+
   // Like or Unlike Post
-  const handleToggleLike = async (postId) => {
+  const handleToggleLike = async (e, postId) => {
+    e?.preventDefault();
+    e?.stopPropagation();
+    if (!postId || reactingPostIds[postId]) return;
+
     try {
+      setReactingPostIds((prev) => ({ ...prev, [postId]: true }));
       const res = await api.post(`/posts/${postId}/like`);
       if (res.data.success) {
-        setPosts((prev) =>
-          prev.map((p) => {
-            if (p._id === postId) {
-              return {
-                ...p,
-                isLiked: res.data.isLiked,
-                likesCount: res.data.likesCount
-              };
-            }
-            return p;
-          })
-        );
+        applyReactionUpdate(postId, res.data);
       }
     } catch (err) {
       console.error('Error reacting to post:', err);
+    } finally {
+      setReactingPostIds((prev) => {
+        const next = { ...prev };
+        delete next[postId];
+        return next;
+      });
+    }
+  };
+
+  // Dislike or Remove Dislike on Post
+  const handleToggleDislike = async (e, postId) => {
+    e?.preventDefault();
+    e?.stopPropagation();
+    if (!postId || reactingPostIds[postId]) return;
+
+    try {
+      setReactingPostIds((prev) => ({ ...prev, [postId]: true }));
+      const res = await api.post(`/posts/${postId}/dislike`);
+      if (res.data.success) {
+        applyReactionUpdate(postId, res.data);
+      }
+    } catch (err) {
+      console.error('Error disliking post:', err);
+    } finally {
+      setReactingPostIds((prev) => {
+        const next = { ...prev };
+        delete next[postId];
+        return next;
+      });
     }
   };
 
   // Fetch comments for a specific post
-  const toggleComments = async (postId) => {
+  const toggleComments = async (e, postId) => {
+    e?.preventDefault();
+    e?.stopPropagation();
     if (activeCommentPostId === postId) {
       setActiveCommentPostId(null);
       return;
@@ -208,7 +262,9 @@ const CommunityFeedPage = () => {
   };
 
   // Delete Post
-  const handleDeletePost = async (postId) => {
+  const handleDeletePost = async (e, postId) => {
+    e?.preventDefault();
+    e?.stopPropagation();
     if (!window.confirm('Are you sure you want to delete this post?')) return;
     try {
       const res = await api.delete(`/posts/${postId}`);
@@ -221,7 +277,9 @@ const CommunityFeedPage = () => {
   };
 
   // Delete Comment
-  const handleDeleteComment = async (postId, commentId) => {
+  const handleDeleteComment = async (e, postId, commentId) => {
+    e?.preventDefault();
+    e?.stopPropagation();
     try {
       const res = await api.delete(`/posts/comments/${commentId}`);
       if (res.data.success) {
@@ -239,7 +297,9 @@ const CommunityFeedPage = () => {
   };
 
   // Edit Post
-  const openEditModal = (post) => {
+  const openEditModal = (e, post) => {
+    e?.preventDefault();
+    e?.stopPropagation();
     setEditingPost(post);
     setEditContent(post.content);
     setEditCategory(post.category);
@@ -263,9 +323,14 @@ const CommunityFeedPage = () => {
     }
   };
 
-  const handleShare = (post) => {
+  const handleShare = (e, post) => {
+    e?.preventDefault();
+    e?.stopPropagation();
     navigator.clipboard?.writeText(window.location.origin + `/posts/${post._id}`);
-    alert('Post link copied to clipboard!');
+    setCopiedPostId(post._id);
+    setTimeout(() => {
+      setCopiedPostId((prev) => (prev === post._id ? null : prev));
+    }, 2000);
   };
 
   return (
@@ -359,12 +424,14 @@ const CommunityFeedPage = () => {
         <div className="feed-filter-bar">
           <div className="filter-modes">
             <button
+              type="button"
               className={`filter-mode-btn ${filterMode === 'all' ? 'active' : ''}`}
               onClick={() => setFilterMode('all')}
             >
               All Campus Posts
             </button>
             <button
+              type="button"
               className={`filter-mode-btn ${filterMode === 'connected' ? 'active' : ''}`}
               onClick={() => setFilterMode('connected')}
             >
@@ -376,6 +443,7 @@ const CommunityFeedPage = () => {
             {categories.map((cat) => (
               <button
                 key={cat}
+                type="button"
                 className={`cat-chip-btn ${categoryFilter === cat ? 'active' : ''}`}
                 onClick={() => setCategoryFilter(cat)}
               >
@@ -419,14 +487,34 @@ const CommunityFeedPage = () => {
                   {/* Post Header */}
                   <div className="feed-post-header">
                     <div className="post-author-box">
-                      <UserAvatar
-                        src={post.author?.profilePicture}
-                        name={post.author?.fullName}
-                        size={44}
-                        className="post-avatar"
-                      />
+                      {post.author?._id ? (
+                        <Link
+                          to={`/profile/${post.author._id}`}
+                          className="post-avatar-link"
+                          onClick={(e) => e.stopPropagation()}
+                          title={`View ${post.author.fullName}'s profile`}
+                        >
+                          <UserAvatar
+                            src={post.author?.profilePicture}
+                            name={post.author?.fullName}
+                            size={44}
+                            className="post-avatar"
+                          />
+                        </Link>
+                      ) : (
+                        <UserAvatar
+                          src={post.author?.profilePicture}
+                          name={post.author?.fullName}
+                          size={44}
+                          className="post-avatar"
+                        />
+                      )}
                       <div>
-                        <Link to={`/profile/${post.author?._id}`} className="post-author-name">
+                        <Link
+                          to={`/profile/${post.author?._id}`}
+                          className="post-author-name"
+                          onClick={(e) => e.stopPropagation()}
+                        >
                           {post.author?.fullName}
                         </Link>
                         <span className="post-author-dept">
@@ -448,15 +536,17 @@ const CommunityFeedPage = () => {
                       {isAuthor && (
                         <div className="post-owner-actions">
                           <button
+                            type="button"
                             className="post-action-icon-btn"
-                            onClick={() => openEditModal(post)}
+                            onClick={(e) => openEditModal(e, post)}
                             title="Edit Post"
                           >
                             <Edit3 size={15} />
                           </button>
                           <button
+                            type="button"
                             className="post-action-icon-btn delete"
-                            onClick={() => handleDeletePost(post._id)}
+                            onClick={(e) => handleDeletePost(e, post._id)}
                             title="Delete Post"
                           >
                             <Trash2 size={15} />
@@ -487,20 +577,32 @@ const CommunityFeedPage = () => {
 
                   {/* Reaction Summary & Counts */}
                   <div className="feed-post-stats">
-                    <span>
-                      <Heart size={13} className="stat-heart-icon" /> {post.likesCount || 0} Likes
-                    </span>
-                    <span onClick={() => toggleComments(post._id)} style={{ cursor: 'pointer' }}>
+                    <div className="feed-stat-group">
+                      <span>
+                        <Heart size={13} className="stat-heart-icon" /> {post.likesCount || 0} Likes
+                      </span>
+                      <span>
+                        <ThumbsDown size={13} className="stat-dislike-icon" /> {post.dislikesCount || 0} Dislikes
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      className="feed-comments-stat-btn"
+                      onClick={(e) => toggleComments(e, post._id)}
+                    >
                       {post.commentsCount || 0} Comments
-                    </span>
+                    </button>
                   </div>
 
                   {/* Post Action Buttons */}
                   <div className="feed-post-actions-bar">
                     <motion.button
+                      type="button"
                       className={`feed-act-btn ${post.isLiked ? 'liked' : ''}`}
-                      onClick={() => handleToggleLike(post._id)}
+                      onClick={(e) => handleToggleLike(e, post._id)}
+                      disabled={!!reactingPostIds[post._id]}
                       whileTap={{ scale: 0.92 }}
+                      aria-pressed={!!post.isLiked}
                     >
                       <motion.span
                         animate={post.isLiked ? { scale: [1, 1.45, 1] } : { scale: 1 }}
@@ -509,28 +611,59 @@ const CommunityFeedPage = () => {
                       >
                         <Heart size={18} fill={post.isLiked ? '#ef4444' : 'none'} />
                       </motion.span>
-                      <span>Like</span>
+                      <span>{post.isLiked ? 'Liked' : 'Like'}</span>
+                    </motion.button>
+
+                    <motion.button
+                      type="button"
+                      className={`feed-act-btn ${post.isDisliked ? 'disliked' : ''}`}
+                      onClick={(e) => handleToggleDislike(e, post._id)}
+                      disabled={!!reactingPostIds[post._id]}
+                      whileTap={{ scale: 0.92 }}
+                      aria-pressed={!!post.isDisliked}
+                    >
+                      <motion.span
+                        animate={post.isDisliked ? { scale: [1, 1.35, 1] } : { scale: 1 }}
+                        transition={{ duration: 0.25 }}
+                        style={{ display: 'inline-flex' }}
+                      >
+                        <ThumbsDown size={18} />
+                      </motion.span>
+                      <span>{post.isDisliked ? 'Disliked' : 'Dislike'}</span>
                     </motion.button>
 
                     <button
-                      className="feed-act-btn"
-                      onClick={() => toggleComments(post._id)}
+                      type="button"
+                      className={`feed-act-btn ${isCommentsOpen ? 'active' : ''}`}
+                      onClick={(e) => toggleComments(e, post._id)}
                     >
                       <MessageSquare size={18} />
                       <span>Comment</span>
                     </button>
 
-                    <button className="feed-act-btn" onClick={() => handleShare(post)}>
-                      <Share2 size={18} />
-                      <span>Share</span>
+                    <button
+                      type="button"
+                      className={`feed-act-btn ${copiedPostId === post._id ? 'copied' : ''}`}
+                      onClick={(e) => handleShare(e, post)}
+                    >
+                      {copiedPostId === post._id ? <Check size={18} /> : <Share2 size={18} />}
+                      <span>{copiedPostId === post._id ? 'Copied!' : 'Share'}</span>
                     </button>
                   </div>
 
-                  {/* Comments Section */}
-                  {isCommentsOpen && (
-                    <div className="comments-tray">
+                  {/* Smooth Expanding Comments Section */}
+                  <AnimatePresence initial={false}>
+                    {isCommentsOpen && (
+                      <motion.div
+                        className="comments-tray"
+                        initial={{ opacity: 0, height: 0 }}
+                        animate={{ opacity: 1, height: 'auto' }}
+                        exit={{ opacity: 0, height: 0 }}
+                        transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                        style={{ overflow: 'hidden' }}
+                      >
                       {/* Add Comment Input */}
-                      <div className="add-comment-row">
+                      <div className="add-comment-row" onClick={(e) => e.stopPropagation()}>
                         <input
                           type="text"
                           placeholder="Write a constructive comment..."
@@ -538,12 +671,20 @@ const CommunityFeedPage = () => {
                           onChange={(e) => setCommentText(e.target.value)}
                           className="form-control comment-input"
                           onKeyDown={(e) => {
-                            if (e.key === 'Enter') handleAddComment(post._id);
+                            if (e.key === 'Enter') {
+                              e.preventDefault();
+                              handleAddComment(post._id);
+                            }
                           }}
                         />
                         <button
+                          type="button"
                           className="btn btn-primary btn-sm"
-                          onClick={() => handleAddComment(post._id)}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            handleAddComment(post._id);
+                          }}
                           disabled={!commentText.trim()}
                         >
                           <Send size={14} />
@@ -559,16 +700,24 @@ const CommunityFeedPage = () => {
                         <div className="comments-stream">
                           {comments.map((c) => (
                             <div key={c._id} className="comment-item">
-                              <div className="comment-author-avatar">
+                              <Link
+                                to={`/profile/${c.author?._id}`}
+                                className="comment-author-avatar"
+                                onClick={(e) => e.stopPropagation()}
+                              >
                                 <UserAvatar
                                   src={c.author?.profilePicture}
                                   name={c.author?.fullName}
                                   size={32}
                                 />
-                              </div>
+                              </Link>
                               <div className="comment-bubble">
                                 <div className="comment-bubble-top">
-                                  <Link to={`/profile/${c.author?._id}`} className="comm-author-name">
+                                  <Link
+                                    to={`/profile/${c.author?._id}`}
+                                    className="comm-author-name"
+                                    onClick={(e) => e.stopPropagation()}
+                                  >
                                     {c.author?.fullName}
                                   </Link>
                                   <span className="comm-time">
@@ -576,8 +725,9 @@ const CommunityFeedPage = () => {
                                   </span>
                                   {(user?._id === c.author?._id || user?._id === post.author?._id || user?.role === 'admin') && (
                                     <button
+                                      type="button"
                                       className="comm-del-btn"
-                                      onClick={() => handleDeleteComment(post._id, c._id)}
+                                      onClick={(e) => handleDeleteComment(e, post._id, c._id)}
                                       title="Delete comment"
                                     >
                                       <Trash2 size={12} />
@@ -590,8 +740,9 @@ const CommunityFeedPage = () => {
                           ))}
                         </div>
                       )}
-                    </div>
-                  )}
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
                 </motion.div>
               );
             })}

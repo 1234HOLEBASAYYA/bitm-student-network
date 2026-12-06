@@ -1,15 +1,15 @@
-# BITM Student Network 🎓
-### Professional Networking & Knowledge-Sharing Platform for Ballari Institute of Technology and Management (BITM)
+# Campus Adda 🎓
+### Your Campus. Your Community. — Professional Networking & Knowledge-Sharing Platform (BITM Campus Edition)
 
-> **Mini-Project for Ballari Institute of Technology & Management (BITM)**  
+> **Built for Ballari Institute of Technology & Management (BITM) & Multi-Campus Student Communities**  
 > Built with **React.js, Node.js, Express.js, and MongoDB** (MERN Architecture).  
-> Designed with a professional **LinkedIn / modern university portal** UI/UX in custom CSS (no Tailwind CSS).
+> Designed with a modern university & startup portal UI/UX in custom CSS with Motion Primitives and an Apple-style floating dock.
 
 ---
 
 ## 🌟 Overview
 
-The **BITM Student Network** is a dedicated collegiate social and professional networking platform designed specifically for the students, faculty, and administration of **Ballari Institute of Technology and Management (BITM)**.
+**Campus Adda** (*Your Campus. Your Community.*) is a collegiate social and professional networking platform currently serving the students, faculty, and administration of **Ballari Institute of Technology and Management (BITM)**.
 
 Unlike generic social networks, this platform directly addresses academic and career needs:
 - Connecting students across **all 8 engineering and management departments**.
