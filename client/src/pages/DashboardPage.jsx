@@ -3,7 +3,8 @@ import { Link } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { useAuth } from '../context/AuthContext';
 import Sidebar from '../components/Sidebar';
-import api from '../services/api';
+import UserAvatar from '../components/UserAvatar';
+import api, { resolveMediaUrl } from '../services/api';
 import {
   Users, Flame, HelpCircle, Briefcase, Calendar,
   ArrowRight, Heart, MessageSquare, ExternalLink, PlusCircle,
@@ -223,37 +224,11 @@ const DashboardPage = () => {
                       {recentPosts.map((post) => (
                         <div key={post._id} className="dash-post-card">
                           <div className="dash-post-author">
-                            <div style={{ position: 'relative', width: 38, height: 38 }}>
-                              {post.author?.profilePicture ? (
-                                <img
-                                  src={post.author.profilePicture}
-                                  alt={post.author.fullName}
-                                  className="dash-post-avatar"
-                                  onError={(e) => {
-                                    e.currentTarget.style.display = 'none';
-                                    const fb = e.currentTarget.parentElement?.querySelector('.dash-post-fallback');
-                                    if (fb) fb.style.display = 'flex';
-                                  }}
-                                />
-                              ) : null}
-                              <div
-                                className="dash-post-fallback"
-                                style={{
-                                  display: post.author?.profilePicture ? 'none' : 'flex',
-                                  width: 38,
-                                  height: 38,
-                                  borderRadius: '50%',
-                                  background: 'var(--primary)',
-                                  color: '#ffffff',
-                                  alignItems: 'center',
-                                  justifyContent: 'center',
-                                  fontWeight: 700,
-                                  fontSize: '0.95rem'
-                                }}
-                              >
-                                {post.author?.fullName?.charAt(0) || 'S'}
-                              </div>
-                            </div>
+                            <UserAvatar
+                              src={post.author?.profilePicture}
+                              name={post.author?.fullName}
+                              size={38}
+                            />
                             <div>
                               <Link to={`/profile/${post.author?._id}`} className="author-name">
                                 {post.author?.fullName}
@@ -267,9 +242,9 @@ const DashboardPage = () => {
 
                           <p className="dash-post-content">{post.content}</p>
 
-                          {post.image && post.image.trim() && (
+                          {post.image && resolveMediaUrl(post.image) && (
                             <img
-                              src={post.image.trim()}
+                              src={resolveMediaUrl(post.image)}
                               alt="Post attachment"
                               className="dash-post-img"
                               onError={(e) => {
@@ -285,7 +260,7 @@ const DashboardPage = () => {
                             <span className="post-stat">
                               <MessageSquare size={14} /> {post.commentsCount || 0} Comments
                             </span>
-                            <Link to="/feed" className="read-more-link">
+                            <Link to={`/posts/${post._id}`} className="read-more-link">
                               View comments
                             </Link>
                           </div>
@@ -315,7 +290,7 @@ const DashboardPage = () => {
                     discussions.map((d) => (
                       <div key={d._id} className="dash-discussion-item">
                         <div className="disc-category-tag">{d.category}</div>
-                        <Link to={`/discussions`} className="disc-title">
+                        <Link to={`/discussions/${d._id}`} className="disc-title">
                           {d.title}
                         </Link>
                         <div className="disc-meta">
@@ -356,17 +331,11 @@ const DashboardPage = () => {
                     suggestedStudents.map((st) => (
                       <div key={st._id} className="suggested-student-row">
                         <div className="student-info-left">
-                          {st.profilePicture ? (
-                            <img
-                              src={st.profilePicture}
-                              alt={st.fullName}
-                              className="student-mini-avatar"
-                            />
-                          ) : (
-                            <div className="student-mini-fallback">
-                              {st.fullName.charAt(0)}
-                            </div>
-                          )}
+                          <UserAvatar
+                            src={st.profilePicture}
+                            name={st.fullName}
+                            size={38}
+                          />
                           <div>
                             <Link to={`/profile/${st._id}`} className="student-row-name">
                               {st.fullName}

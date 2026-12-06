@@ -6,7 +6,7 @@ import Modal from '../components/Modal';
 import api from '../services/api';
 import {
   Briefcase, PlusCircle, Search, Calendar, MapPin, ExternalLink,
-  Award, Clock, Building, ShieldCheck, Tag, CheckCircle2
+  Award, Clock, Building, ShieldCheck, Tag, CheckCircle2, Trash2
 } from 'lucide-react';
 import '../styles/opportunities.css';
 
@@ -93,6 +93,18 @@ const OpportunitiesPage = () => {
     }
   };
 
+  const handleDeleteOpportunity = async (oppId) => {
+    if (!window.confirm('Delete this opportunity listing?')) return;
+    try {
+      const res = await api.delete(`/opportunities/${oppId}`);
+      if (res.data.success) {
+        setOpportunities((prev) => prev.filter((o) => o._id !== oppId));
+      }
+    } catch (err) {
+      alert(err.response?.data?.message || 'Error deleting opportunity');
+    }
+  };
+
   return (
     <div className="dashboard-layout">
       <Sidebar />
@@ -159,11 +171,23 @@ const OpportunitiesPage = () => {
                 <div key={opp._id} className="card opp-card card-hoverable">
                   <div className="opp-card-top">
                     <span className="opp-cat-pill">{opp.category}</span>
-                    {opp.isOfficial && (
-                      <span className="badge badge-success official-badge">
-                        <ShieldCheck size={13} /> BITM Official
-                      </span>
-                    )}
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                      {opp.isOfficial && (
+                        <span className="badge badge-success official-badge">
+                          <ShieldCheck size={13} /> BITM Official
+                        </span>
+                      )}
+                      {(isAdmin || (user && opp.postedBy?._id === user._id)) && (
+                        <button
+                          className="post-action-icon-btn delete"
+                          onClick={() => handleDeleteOpportunity(opp._id)}
+                          title="Delete Opportunity"
+                          style={{ background: 'transparent', border: 'none', color: '#94a3b8', cursor: 'pointer', padding: '4px' }}
+                        >
+                          <Trash2 size={15} />
+                        </button>
+                      )}
+                    </div>
                   </div>
 
                   <h3 className="opp-card-title">{opp.title}</h3>

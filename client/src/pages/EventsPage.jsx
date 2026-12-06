@@ -3,7 +3,7 @@ import { useAuth } from '../context/AuthContext';
 import Sidebar from '../components/Sidebar';
 import LoadingSpinner from '../components/LoadingSpinner';
 import Modal from '../components/Modal';
-import api from '../services/api';
+import api, { resolveMediaUrl } from '../services/api';
 import {
   Calendar, Clock, MapPin, Users, PlusCircle, ExternalLink,
   Check, Heart, Trash2, Edit3, Building
@@ -171,10 +171,10 @@ const EventsPage = () => {
 
               return (
                 <div key={evt._id} className="card event-item-card card-hoverable">
-                  {evt.bannerImage && evt.bannerImage.trim() && (
+                  {evt.bannerImage && resolveMediaUrl(evt.bannerImage) && (
                     <div className="event-banner-box">
                       <img
-                        src={evt.bannerImage.trim()}
+                        src={resolveMediaUrl(evt.bannerImage)}
                         alt={evt.title}
                         className="event-banner-img"
                         onError={(e) => {

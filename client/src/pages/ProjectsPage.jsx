@@ -4,10 +4,11 @@ import { useAuth } from '../context/AuthContext';
 import Sidebar from '../components/Sidebar';
 import LoadingSpinner from '../components/LoadingSpinner';
 import Modal from '../components/Modal';
-import api from '../services/api';
+import UserAvatar from '../components/UserAvatar';
+import api, { resolveMediaUrl } from '../services/api';
 import {
   FolderGit2, PlusCircle, Star, ExternalLink, Users,
-  CheckCircle2, Search, Filter, MessageSquare, Send, Check, X
+  CheckCircle2, Search, Filter, MessageSquare, Send, Check, X, Trash2
 } from 'lucide-react';
 import { GithubIcon } from '../components/SocialIcons';
 import { Spotlight } from '@/components/core/spotlight';
@@ -208,6 +209,19 @@ const ProjectsPage = () => {
     }
   };
 
+  // Delete Project (Owner or Admin)
+  const handleDeleteProject = async (projectId) => {
+    if (!window.confirm('Are you sure you want to delete this project?')) return;
+    try {
+      const res = await api.delete(`/projects/${projectId}`);
+      if (res.data.success) {
+        setProjects((prev) => prev.filter((p) => p._id !== projectId));
+      }
+    } catch (err) {
+      alert(err.response?.data?.message || 'Error deleting project');
+    }
+  };
+
   return (
     <div className="dashboard-layout">
       <Sidebar />
@@ -317,10 +331,10 @@ const ProjectsPage = () => {
                       />
                     )}
 
-                    {proj.image && proj.image.trim() && (
+                    {proj.image && resolveMediaUrl(proj.image) && (
                       <div className="proj-cover-box">
                         <img
-                          src={proj.image.trim()}
+                          src={resolveMediaUrl(proj.image)}
                           alt={proj.title}
                           className="proj-cover-img"
                           onError={(e) => {
@@ -367,11 +381,12 @@ const ProjectsPage = () => {
                       {/* Owner & Collaborators */}
                       <div className="proj-team-footer">
                         <div className="proj-owner-info">
-                          {proj.owner?.profilePicture ? (
-                            <img src={proj.owner.profilePicture} alt={proj.owner.fullName} className="team-avatar" />
-                          ) : (
-                            <div className="team-avatar-fallback">{proj.owner?.fullName?.charAt(0) || 'U'}</div>
-                          )}
+                          <UserAvatar
+                            src={proj.owner?.profilePicture}
+                            name={proj.owner?.fullName}
+                            size={34}
+                            className="team-avatar"
+                          />
                           <div>
                             <Link to={`/profile/${proj.owner?._id}`} className="owner-name">
                               {proj.owner?.fullName}
@@ -408,14 +423,33 @@ const ProjectsPage = () => {
                         </div>
 
                         {isOwner ? (
-                          <Magnetic intensity={0.2} range={45}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                            <Magnetic intensity={0.2} range={45}>
+                              <button
+                                className="btn btn-outline-primary btn-sm"
+                                onClick={() => handleOpenManageRequests(proj)}
+                              >
+                                Manage Collab Requests
+                              </button>
+                            </Magnetic>
                             <button
-                              className="btn btn-outline-primary btn-sm"
-                              onClick={() => handleOpenManageRequests(proj)}
+                              className="btn btn-outline btn-sm delete-btn"
+                              onClick={() => handleDeleteProject(proj._id)}
+                              title="Delete Project"
+                              style={{ color: '#ef4444' }}
                             >
-                              Manage Collab Requests
+                              <Trash2 size={14} />
                             </button>
-                          </Magnetic>
+                          </div>
+                        ) : user?.role === 'admin' ? (
+                          <button
+                            className="btn btn-outline btn-sm delete-btn"
+                            onClick={() => handleDeleteProject(proj._id)}
+                            title="Delete Project"
+                            style={{ color: '#ef4444' }}
+                          >
+                            <Trash2 size={14} /> Delete
+                          </button>
                         ) : isCollab ? (
                           <span className="collab-badge-label">
                             <CheckCircle2 size={14} /> Collaborator
@@ -622,11 +656,12 @@ const ProjectsPage = () => {
               {collabRequests.map((req) => (
                 <div key={req._id} className="collab-req-item card">
                   <div className="collab-applicant-row">
-                    {req.applicant?.profilePicture ? (
-                      <img src={req.applicant.profilePicture} alt={req.applicant.fullName} className="team-avatar" />
-                    ) : (
-                      <div className="team-avatar-fallback">{req.applicant?.fullName?.charAt(0) || 'U'}</div>
-                    )}
+                    <UserAvatar
+                      src={req.applicant?.profilePicture}
+                      name={req.applicant?.fullName}
+                      size={34}
+                      className="team-avatar"
+                    />
                     <div>
                       <Link to={`/profile/${req.applicant?._id}`} className="owner-name">
                         {req.applicant?.fullName}

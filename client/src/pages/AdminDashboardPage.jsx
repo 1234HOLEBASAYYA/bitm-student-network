@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import LoadingSpinner from '../components/LoadingSpinner';
 import Modal from '../components/Modal';
+import UserAvatar from '../components/UserAvatar';
 import api from '../services/api';
 import {
   Shield, Users, Flame, HelpCircle, FolderGit2, Briefcase, Calendar,
@@ -397,11 +398,12 @@ const AdminDashboardPage = () => {
                         <tr key={st._id}>
                           <td>
                             <div className="table-user-cell">
-                              {st.profilePicture ? (
-                                <img src={st.profilePicture} alt={st.fullName} className="table-avatar" />
-                              ) : (
-                                <div className="table-avatar-fallback">{st.fullName.charAt(0)}</div>
-                              )}
+                              <UserAvatar
+                                src={st.profilePicture}
+                                name={st.fullName}
+                                size={36}
+                                className="table-avatar"
+                              />
                               <div>
                                 <Link to={`/profile/${st._id}`} className="table-user-name">
                                   {st.fullName}

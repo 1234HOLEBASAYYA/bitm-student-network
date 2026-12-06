@@ -11,7 +11,7 @@ const Modal = ({ isOpen, onClose, title, children, maxWidth = '600px' }) => {
       window.addEventListener('keydown', handleKeyDown);
     }
     return () => {
-      document.body.style.overflow = 'unset';
+      document.body.style.overflow = '';
       window.removeEventListener('keydown', handleKeyDown);
     };
   }, [isOpen, onClose]);

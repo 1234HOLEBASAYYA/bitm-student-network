@@ -1,10 +1,10 @@
 import React from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import Sidebar from '../components/Sidebar';
 import { useNotifications } from '../context/NotificationContext';
 import {
-  Bell, Check, Trash2, UserPlus, Heart, MessageSquare,
-  Award, Calendar, ShieldCheck, ArrowRight
+  Bell, Check, UserPlus, Heart, MessageSquare,
+  Award, ShieldCheck, ArrowRight
 } from 'lucide-react';
 import LoadingSpinner from '../components/LoadingSpinner';
 import { resolveNotificationLink } from '../utils/notificationHelper';

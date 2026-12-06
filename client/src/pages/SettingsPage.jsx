@@ -2,21 +2,16 @@ import React, { useState } from 'react';
 import Sidebar from '../components/Sidebar';
 import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
-import { Settings, Lock, Shield, CheckCircle2, AlertCircle } from 'lucide-react';
+import { Settings, Shield, CheckCircle2, AlertCircle } from 'lucide-react';
 
 const SettingsPage = () => {
   const { user, updateUser } = useAuth();
   const [showEmail, setShowEmail] = useState(user?.privacy?.showEmail ?? true);
   const [showPhone, setShowPhone] = useState(user?.privacy?.showPhone ?? false);
 
-  const [currentPassword, setCurrentPassword] = useState('');
-  const [newPassword, setNewPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
-
   const [msg, setMsg] = useState('');
   const [error, setError] = useState('');
   const [savingPrivacy, setSavingPrivacy] = useState(false);
-  const [savingPassword, setSavingPassword] = useState(false);
 
   const handleSavePrivacy = async (e) => {
     e.preventDefault();

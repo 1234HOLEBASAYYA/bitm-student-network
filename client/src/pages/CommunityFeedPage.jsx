@@ -5,7 +5,8 @@ import { useAuth } from '../context/AuthContext';
 import Sidebar from '../components/Sidebar';
 import LoadingSpinner from '../components/LoadingSpinner';
 import Modal from '../components/Modal';
-import api from '../services/api';
+import UserAvatar from '../components/UserAvatar';
+import api, { resolveMediaUrl } from '../services/api';
 import {
   Flame, Heart, MessageSquare, Share2, Image, Send, MoreVertical,
   Trash2, Edit3, Check, Filter, Sparkles, User, Tag
@@ -28,6 +29,7 @@ const CommunityFeedPage = () => {
   const [postContent, setPostContent] = useState('');
   const [postCategory, setPostCategory] = useState('General');
   const [postImageUrl, setPostImageUrl] = useState('');
+  const [postImageFile, setPostImageFile] = useState(null);
   const [showImageInput, setShowImageInput] = useState(false);
   const [submittingPost, setSubmittingPost] = useState(false);
 
@@ -106,16 +108,28 @@ const CommunityFeedPage = () => {
 
     try {
       setSubmittingPost(true);
-      const res = await api.post('/posts', {
-        content: postContent.trim(),
-        category: postCategory,
-        image: postImageUrl.trim()
-      });
+      let res;
+      if (postImageFile) {
+        const fd = new FormData();
+        fd.append('content', postContent.trim());
+        fd.append('category', postCategory);
+        fd.append('image', postImageFile);
+        res = await api.post('/posts', fd, {
+          headers: { 'Content-Type': 'multipart/form-data' }
+        });
+      } else {
+        res = await api.post('/posts', {
+          content: postContent.trim(),
+          category: postCategory,
+          image: postImageUrl.trim()
+        });
+      }
 
       if (res.data.success) {
         setPosts([res.data.post, ...posts]);
         setPostContent('');
         setPostImageUrl('');
+        setPostImageFile(null);
         setShowImageInput(false);
         setPostCategory('General');
       }
@@ -264,11 +278,12 @@ const CommunityFeedPage = () => {
         {/* Create Post Card */}
         <div className="card create-post-card">
           <div className="create-post-header">
-            {user?.profilePicture ? (
-              <img src={user.profilePicture} alt={user.fullName} className="create-post-avatar" />
-            ) : (
-              <div className="create-post-avatar-fallback">{user?.fullName?.charAt(0) || 'U'}</div>
-            )}
+            <UserAvatar
+              src={user?.profilePicture}
+              name={user?.fullName}
+              size={44}
+              className="create-post-avatar"
+            />
             <div className="create-post-info">
               <span className="create-post-name">{user?.fullName}</span>
               <span className="create-post-dept">{user?.department}</span>
@@ -295,14 +310,26 @@ const CommunityFeedPage = () => {
             ></textarea>
 
             {showImageInput && (
-              <div className="post-image-url-box">
+              <div className="post-image-url-box" style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                 <input
-                  type="url"
-                  placeholder="Paste image URL (e.g. Unsplash, imgur, or hosted photo)..."
-                  value={postImageUrl}
-                  onChange={(e) => setPostImageUrl(e.target.value)}
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp,image/gif"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0] || null;
+                    setPostImageFile(file);
+                    if (file) setPostImageUrl('');
+                  }}
                   className="form-control"
                 />
+                {!postImageFile && (
+                  <input
+                    type="url"
+                    placeholder="Or paste image URL (e.g. Unsplash, hosted photo)..."
+                    value={postImageUrl}
+                    onChange={(e) => setPostImageUrl(e.target.value)}
+                    className="form-control"
+                  />
+                )}
               </div>
             )}
 
@@ -392,37 +419,12 @@ const CommunityFeedPage = () => {
                   {/* Post Header */}
                   <div className="feed-post-header">
                     <div className="post-author-box">
-                      <div className="post-avatar-wrapper" style={{ position: 'relative', width: 44, height: 44 }}>
-                        {post.author?.profilePicture ? (
-                          <img
-                            src={post.author.profilePicture}
-                            alt={post.author.fullName}
-                            className="post-avatar"
-                            onError={(e) => {
-                              e.currentTarget.style.display = 'none';
-                              const fallback = e.currentTarget.parentElement?.querySelector('.post-avatar-fallback');
-                              if (fallback) fallback.style.display = 'flex';
-                            }}
-                          />
-                        ) : null}
-                        <div
-                          className="post-avatar-fallback"
-                          style={{
-                            display: post.author?.profilePicture ? 'none' : 'flex',
-                            width: 44,
-                            height: 44,
-                            borderRadius: '50%',
-                            background: 'var(--primary)',
-                            color: '#ffffff',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            fontWeight: 700,
-                            fontSize: '1.1rem'
-                          }}
-                        >
-                          {post.author?.fullName?.charAt(0) || 'S'}
-                        </div>
-                      </div>
+                      <UserAvatar
+                        src={post.author?.profilePicture}
+                        name={post.author?.fullName}
+                        size={44}
+                        className="post-avatar"
+                      />
                       <div>
                         <Link to={`/profile/${post.author?._id}`} className="post-author-name">
                           {post.author?.fullName}
@@ -467,10 +469,10 @@ const CommunityFeedPage = () => {
                   {/* Post Content */}
                   <div className="feed-post-body">
                     <p className="post-text">{post.content}</p>
-                    {post.image && post.image.trim() && (
+                    {post.image && resolveMediaUrl(post.image) && (
                       <div className="post-image-container">
                         <img
-                          src={post.image.trim()}
+                          src={resolveMediaUrl(post.image)}
                           alt="Post attachment"
                           className="post-attached-image"
                           onError={(e) => {
@@ -558,11 +560,11 @@ const CommunityFeedPage = () => {
                           {comments.map((c) => (
                             <div key={c._id} className="comment-item">
                               <div className="comment-author-avatar">
-                                {c.author?.profilePicture ? (
-                                  <img src={c.author.profilePicture} alt={c.author.fullName} />
-                                ) : (
-                                  <div className="comm-fallback">{c.author?.fullName?.charAt(0) || 'S'}</div>
-                                )}
+                                <UserAvatar
+                                  src={c.author?.profilePicture}
+                                  name={c.author?.fullName}
+                                  size={32}
+                                />
                               </div>
                               <div className="comment-bubble">
                                 <div className="comment-bubble-top">

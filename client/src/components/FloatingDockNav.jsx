@@ -35,7 +35,7 @@ export const FloatingDockNav = () => {
       title: 'Home',
       icon: <Home />,
       path: '/dashboard',
-      isActive: currentPath === '/dashboard' || currentPath === '/'
+      isActive: currentPath === '/dashboard'
     },
     {
       title: 'Explore',

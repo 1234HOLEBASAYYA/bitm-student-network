@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import bitmLogo from '../assets/images/bitm-logo.png';
 import { resolveNotificationLink } from '../utils/notificationHelper';
+import UserAvatar from './UserAvatar';
 
 const Navbar = () => {
   const { user, isAuthenticated, isAdmin, logout } = useAuth();
@@ -90,7 +91,11 @@ const Navbar = () => {
           {isAuthenticated ? (
             <>
               {/* Messages Shortcut */}
-              <Link to="/messages" className="icon-btn" title="Messages">
+              <Link
+                to="/messages"
+                className={`icon-btn ${location.pathname.startsWith('/messages') ? 'active' : ''}`}
+                title="Messages"
+              >
                 <MessageSquare size={20} />
               </Link>
 
@@ -140,7 +145,11 @@ const Navbar = () => {
                         ))
                       )}
                     </div>
-                    <Link to="/notifications" className="notif-footer-link">
+                    <Link
+                      to="/notifications"
+                      className="notif-footer-link"
+                      onClick={() => setNotifDropdownOpen(false)}
+                    >
                       View all notifications
                     </Link>
                   </div>
@@ -153,37 +162,11 @@ const Navbar = () => {
                   className="user-btn"
                   onClick={() => setUserDropdownOpen(!userDropdownOpen)}
                 >
-                  <div style={{ position: 'relative', width: 32, height: 32, borderRadius: '50%', overflow: 'hidden' }}>
-                    {user.profilePicture ? (
-                      <img
-                        src={user.profilePicture}
-                        alt={user.fullName}
-                        className="user-avatar"
-                        onError={(e) => {
-                          e.currentTarget.style.display = 'none';
-                          const fb = e.currentTarget.parentElement?.querySelector('.user-avatar-fallback');
-                          if (fb) fb.style.display = 'flex';
-                        }}
-                      />
-                    ) : null}
-                    <div
-                      className="user-avatar-fallback"
-                      style={{
-                        display: user.profilePicture ? 'none' : 'flex',
-                        width: '100%',
-                        height: '100%',
-                        borderRadius: '50%',
-                        background: 'var(--primary)',
-                        color: '#ffffff',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        fontWeight: 700,
-                        fontSize: '0.85rem'
-                      }}
-                    >
-                      {user.fullName.charAt(0).toUpperCase()}
-                    </div>
-                  </div>
+                  <UserAvatar
+                    src={user.profilePicture}
+                    name={user.fullName}
+                    size={32}
+                  />
                   <span className="user-name">{user.fullName.split(' ')[0]}</span>
                   <ChevronDown size={15} />
                 </button>

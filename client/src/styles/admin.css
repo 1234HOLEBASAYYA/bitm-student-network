@@ -1,7 +1,7 @@
 .admin-page-container {
   min-height: 100vh;
   background-color: var(--bg-page);
-  padding-bottom: 60px;
+  padding-bottom: 100px;
 }
 
 .admin-header {

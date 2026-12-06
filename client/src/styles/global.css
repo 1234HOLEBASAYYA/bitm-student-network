@@ -3,7 +3,9 @@
 /* ==========================================================================
    CSS Reset & Global Typography
    ========================================================================== */
-*, *::before, *::after {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
@@ -34,7 +36,10 @@ a:hover {
   color: var(--link-blue-hover);
 }
 
-button, input, select, textarea {
+button,
+input,
+select,
+textarea {
   font-family: inherit;
   font-size: 0.95rem;
 }
@@ -44,13 +49,16 @@ button, input, select, textarea {
   width: 8px;
   height: 8px;
 }
+
 ::-webkit-scrollbar-track {
   background: var(--bg-page);
 }
+
 ::-webkit-scrollbar-thumb {
   background: #cbd5e1;
   border-radius: 4px;
 }
+
 ::-webkit-scrollbar-thumb:hover {
   background: #94a3b8;
 }
@@ -85,7 +93,8 @@ button, input, select, textarea {
   transition: transform var(--transition-fast), box-shadow var(--transition-fast);
 }
 
-.card:hover, .card-hoverable:hover {
+.card:hover,
+.card-hoverable:hover {
   transform: translateY(-3px);
   box-shadow: var(--shadow-hover);
 }
@@ -104,10 +113,10 @@ button, input, select, textarea {
   border: 1px solid transparent;
   cursor: pointer;
   transition: transform var(--transition-fast),
-              background-color var(--transition-fast),
-              border-color var(--transition-fast),
-              box-shadow var(--transition-fast),
-              color var(--transition-fast);
+    background-color var(--transition-fast),
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast),
+    color var(--transition-fast);
   white-space: nowrap;
 }
 
@@ -203,7 +212,8 @@ button, input, select, textarea {
   box-shadow: 0 4px 12px rgba(22, 163, 74, 0.25);
 }
 
-.btn-disabled, .btn:disabled {
+.btn-disabled,
+.btn:disabled {
   opacity: 0.6;
   cursor: not-allowed;
   pointer-events: none;
@@ -429,6 +439,7 @@ textarea.form-control {
     opacity: 0;
     transform: translateY(8px);
   }
+
   100% {
     opacity: 1;
     transform: translateY(0);
@@ -496,7 +507,10 @@ textarea.form-control {
    Accessibility: Reduced Motion Preference
    ========================================================================== */
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+
+  *,
+  *::before,
+  *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;

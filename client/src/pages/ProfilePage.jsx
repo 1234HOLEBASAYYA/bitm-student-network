@@ -4,7 +4,8 @@ import { useAuth } from '../context/AuthContext';
 import Sidebar from '../components/Sidebar';
 import Modal from '../components/Modal';
 import LoadingSpinner from '../components/LoadingSpinner';
-import api from '../services/api';
+import UserAvatar from '../components/UserAvatar';
+import api, { resolveMediaUrl } from '../services/api';
 import {
   User, Mail, Phone, MapPin, ExternalLink,
   Edit3, Plus, Trash2, Award, Briefcase, GraduationCap, CheckCircle2,
@@ -73,8 +74,10 @@ const ProfilePage = () => {
     credentialUrl: ''
   });
 
-  // Avatar URL Form State
+  // Avatar URL & File Form State
   const [avatarUrl, setAvatarUrl] = useState('');
+  const [avatarFile, setAvatarFile] = useState(null);
+  const [uploadingAvatar, setUploadingAvatar] = useState(false);
 
   const fetchProfile = async () => {
     try {
@@ -126,7 +129,7 @@ const ProfilePage = () => {
       });
       if (res.data.success) {
         updateUser(res.data.user);
-        setProfile(res.data.user);
+        setProfile((prev) => ({ ...prev, ...res.data.user }));
         setIsEditModalOpen(false);
       }
     } catch (err) {
@@ -221,19 +224,33 @@ const ProfilePage = () => {
     }
   };
 
-  // Handle Avatar Change
+  // Handle Avatar Change (File upload or URL)
   const handleSaveAvatar = async (e) => {
     e.preventDefault();
-    if (!avatarUrl.trim()) return;
+    if (!avatarFile && !avatarUrl.trim()) return;
     try {
-      const res = await api.post('/users/avatar', { avatarUrl: avatarUrl.trim() });
+      setUploadingAvatar(true);
+      let res;
+      if (avatarFile) {
+        const fd = new FormData();
+        fd.append('avatar', avatarFile);
+        res = await api.post('/users/avatar', fd, {
+          headers: { 'Content-Type': 'multipart/form-data' }
+        });
+      } else {
+        res = await api.post('/users/avatar', { avatarUrl: avatarUrl.trim() });
+      }
       if (res.data.success) {
         setProfile((prev) => ({ ...prev, profilePicture: res.data.profilePicture }));
         updateUser({ ...currentUser, profilePicture: res.data.profilePicture });
+        setAvatarUrl('');
+        setAvatarFile(null);
         setIsAvatarModalOpen(false);
       }
     } catch (err) {
-      alert('Error updating avatar');
+      alert(err.response?.data?.message || 'Error updating avatar');
+    } finally {
+      setUploadingAvatar(false);
     }
   };
 
@@ -287,24 +304,12 @@ const ProfilePage = () => {
           <div className="profile-header-content">
             <div className="profile-avatar-row">
               <div className="profile-avatar-wrapper">
-                {profile.profilePicture ? (
-                  <img
-                    src={profile.profilePicture}
-                    alt={profile.fullName}
-                    className="profile-avatar-img"
-                    onError={(e) => {
-                      e.currentTarget.style.display = 'none';
-                      const fb = e.currentTarget.parentElement?.querySelector('.profile-avatar-fallback');
-                      if (fb) fb.style.display = 'flex';
-                    }}
-                  />
-                ) : null}
-                <div
-                  className="profile-avatar-fallback"
-                  style={{ display: profile.profilePicture ? 'none' : 'flex' }}
-                >
-                  {profile.fullName.charAt(0)}
-                </div>
+                <UserAvatar
+                  src={profile.profilePicture}
+                  name={profile.fullName}
+                  size={120}
+                  className="profile-avatar-img"
+                />
                 {isOwnProfile && (
                   <button
                     className="avatar-change-btn"
@@ -331,7 +336,7 @@ const ProfilePage = () => {
                         <span className="badge badge-success">
                           <CheckCircle2 size={14} /> Connected
                         </span>
-                        <Link to="/messages" className="btn btn-primary btn-sm">
+                        <Link to={`/messages/${profile._id}`} className="btn btn-primary btn-sm">
                           Send Message
                         </Link>
                       </>
@@ -1013,25 +1018,41 @@ const ProfilePage = () => {
         >
           <form onSubmit={handleSaveAvatar} className="auth-form">
             <p style={{ fontSize: '0.88rem', color: '#64748b', marginBottom: '16px' }}>
-              Paste an image URL or choose a photo to set as your profile avatar.
+              Upload a photo from your device or paste an image URL to set as your profile avatar.
             </p>
 
             <div className="form-group">
-              <label className="form-label">Image URL</label>
+              <label className="form-label">Upload Image File (JPEG, PNG, WebP)</label>
               <input
-                type="url"
+                type="file"
+                accept="image/jpeg,image/png,image/webp,image/gif"
                 className="form-control"
-                placeholder="https://images.unsplash.com/..."
-                value={avatarUrl}
-                onChange={(e) => setAvatarUrl(e.target.value)}
-                required
+                onChange={(e) => {
+                  const file = e.target.files?.[0] || null;
+                  setAvatarFile(file);
+                  if (file) setAvatarUrl('');
+                }}
               />
             </div>
 
-            {avatarUrl && (
+            {!avatarFile && (
+              <div className="form-group">
+                <label className="form-label">Or Paste Image URL</label>
+                <input
+                  type="url"
+                  className="form-control"
+                  placeholder="https://images.unsplash.com/..."
+                  value={avatarUrl}
+                  onChange={(e) => setAvatarUrl(e.target.value)}
+                  required={!avatarFile}
+                />
+              </div>
+            )}
+
+            {(avatarUrl || avatarFile) && (
               <div style={{ textAlign: 'center', margin: '16px 0' }}>
                 <img
-                  src={avatarUrl}
+                  src={avatarFile ? URL.createObjectURL(avatarFile) : resolveMediaUrl(avatarUrl)}
                   alt="Preview"
                   style={{ width: '80px', height: '80px', borderRadius: '50%', objectFit: 'cover' }}
                   onError={(e) => { e.target.style.display = 'none'; }}
@@ -1039,8 +1060,12 @@ const ProfilePage = () => {
               </div>
             )}
 
-            <button type="submit" className="btn btn-primary btn-block btn-lg">
-              Update Avatar
+            <button
+              type="submit"
+              className="btn btn-primary btn-block btn-lg"
+              disabled={uploadingAvatar || (!avatarFile && !avatarUrl.trim())}
+            >
+              {uploadingAvatar ? 'Uploading...' : 'Update Avatar'}
             </button>
           </form>
         </Modal>

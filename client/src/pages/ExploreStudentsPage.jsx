@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { motion } from 'motion/react';
 import Sidebar from '../components/Sidebar';
 import LoadingSpinner from '../components/LoadingSpinner';
+import UserAvatar from '../components/UserAvatar';
 import api from '../services/api';
 import {
   Search, Filter, Users, UserPlus, Check, Clock, UserCheck,
@@ -220,36 +221,13 @@ const ExploreStudentsPage = () => {
 
                   <div>
                     <div className="student-card-top">
-                      <div className="student-avatar-box" style={{ position: 'relative', width: 60, height: 60 }}>
-                        {student.profilePicture ? (
-                          <img
-                            src={student.profilePicture}
-                            alt={student.fullName}
-                            className="student-avatar"
-                            onError={(e) => {
-                              e.currentTarget.style.display = 'none';
-                              const fallback = e.currentTarget.parentElement?.querySelector('.student-avatar-fallback');
-                              if (fallback) fallback.style.display = 'flex';
-                            }}
-                          />
-                        ) : null}
-                        <div
-                          className="student-avatar-fallback"
-                          style={{
-                            display: student.profilePicture ? 'none' : 'flex',
-                            width: 60,
-                            height: 60,
-                            borderRadius: '50%',
-                            background: 'var(--primary)',
-                            color: '#ffffff',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            fontSize: '1.4rem',
-                            fontWeight: 700
-                          }}
-                        >
-                          {student.fullName.charAt(0)}
-                        </div>
+                      <div className="student-avatar-box">
+                        <UserAvatar
+                          src={student.profilePicture}
+                          name={student.fullName}
+                          size={60}
+                          className="student-avatar"
+                        />
                       </div>
                       <span className="student-usn-badge">{student.usn}</span>
                     </div>

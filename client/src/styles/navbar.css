@@ -136,10 +136,11 @@
               color var(--transition-fast);
 }
 
-.icon-btn:hover {
+.icon-btn:hover,
+.icon-btn.active {
   background: var(--bg-subtle);
   color: var(--primary);
-  transform: scale(1.1);
+  transform: scale(1.06);
 }
 
 .icon-btn:active {

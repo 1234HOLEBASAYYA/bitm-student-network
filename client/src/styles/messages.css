@@ -1,14 +1,24 @@
 .messages-page-main {
-  height: calc(100vh - 120px);
+  height: calc(100vh - 185px);
+  min-height: 480px;
+  max-height: 760px;
+  display: flex;
+  flex-direction: column;
 }
 
 .messenger-container {
   display: grid;
   grid-template-columns: 320px 1fr;
+  flex: 1;
+  min-height: 0;
   height: 100%;
   padding: 0;
   overflow: hidden;
   border-radius: var(--radius-md);
+}
+
+.messenger-container:hover {
+  transform: none;
 }
 
 /* Sidebar Conversations */
@@ -18,6 +28,8 @@
   display: flex;
   flex-direction: column;
   height: 100%;
+  min-height: 0;
+  overflow: hidden;
 }
 
 .messenger-sidebar-header {
@@ -183,6 +195,8 @@
   display: flex;
   flex-direction: column;
   height: 100%;
+  min-height: 0;
+  overflow: hidden;
   background: #ffffff;
 }
 
@@ -190,12 +204,36 @@
   padding: 14px 20px;
   border-bottom: 1px solid var(--border-color);
   background: var(--bg-subtle);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.mobile-chats-back-btn {
+  display: none;
+  align-items: center;
+  gap: 4px;
+  background: #ffffff;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  padding: 6px 10px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--primary);
+  cursor: pointer;
+}
+
+.mobile-open-chats-btn {
+  display: none;
 }
 
 .thread-user-info {
   display: flex;
   align-items: center;
   gap: 12px;
+  text-decoration: none;
+  color: inherit;
 }
 
 .thread-user-avatar {
@@ -259,13 +297,14 @@
 }
 
 .message-bubble {
-  max-width: 65%;
+  max-width: 70%;
   padding: 10px 14px;
   border-radius: 12px;
   font-size: 0.9rem;
   line-height: 1.45;
   position: relative;
   word-break: break-word;
+  overflow-wrap: anywhere;
 }
 
 .message-bubble.mine {
@@ -338,10 +377,37 @@
 }
 
 @media (max-width: 768px) {
+  .messages-page-main {
+    height: calc(100vh - 175px);
+    min-height: 440px;
+  }
+
   .messenger-container {
     grid-template-columns: 1fr;
   }
-  .messenger-sidebar {
-    display: none; /* Can toggle in responsive mode */
+
+  .messenger-container.mobile-show-list .messenger-sidebar {
+    display: flex;
+  }
+
+  .messenger-container.mobile-show-list .messenger-thread-panel {
+    display: none;
+  }
+
+  .messenger-container.mobile-show-thread .messenger-sidebar {
+    display: none;
+  }
+
+  .messenger-container.mobile-show-thread .messenger-thread-panel {
+    display: flex;
+  }
+
+  .mobile-chats-back-btn,
+  .mobile-open-chats-btn {
+    display: inline-flex;
+  }
+
+  .message-bubble {
+    max-width: 82%;
   }
 }

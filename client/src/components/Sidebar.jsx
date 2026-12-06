@@ -7,6 +7,7 @@ import {
   FolderGit2, Briefcase, Calendar, Bell, Settings, LogOut,
   Shield, CheckCircle2
 } from 'lucide-react';
+import UserAvatar from './UserAvatar';
 import '../styles/sidebar.css';
 
 const Sidebar = () => {
@@ -46,25 +47,13 @@ const Sidebar = () => {
     <aside className="sidebar-wrapper card">
       {/* Student Profile Overview Card */}
       <div className="sidebar-profile-card">
-        <div className="sidebar-avatar-container" style={{ position: 'relative' }}>
-          {user.profilePicture ? (
-            <img
-              src={user.profilePicture}
-              alt={user.fullName}
-              className="sidebar-avatar"
-              onError={(e) => {
-                e.currentTarget.style.display = 'none';
-                const fb = e.currentTarget.parentElement?.querySelector('.sidebar-avatar-fallback');
-                if (fb) fb.style.display = 'flex';
-              }}
-            />
-          ) : null}
-          <div
-            className="sidebar-avatar-fallback"
-            style={{ display: user.profilePicture ? 'none' : 'flex' }}
-          >
-            {user.fullName.charAt(0).toUpperCase()}
-          </div>
+        <div className="sidebar-avatar-wrapper">
+          <UserAvatar
+            src={user.profilePicture}
+            name={user.fullName}
+            size={72}
+            className="sidebar-avatar"
+          />
         </div>
         <h4 className="sidebar-name">{user.fullName}</h4>
         <span className="sidebar-usn">{user.usn || user.email}</span>

@@ -1,9 +1,13 @@
 .footer-wrapper {
   background-color: #0f172a;
   color: #cbd5e1;
-  padding: 48px 0 24px;
+  padding: 48px 0 36px;
   border-top: 4px solid var(--primary);
   margin-top: auto;
+}
+
+.app-container:has(.apple-dock-fixed-wrapper) .footer-wrapper {
+  padding-bottom: 96px;
 }
 
 .footer-container {

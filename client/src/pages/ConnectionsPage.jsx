@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import Sidebar from '../components/Sidebar';
 import LoadingSpinner from '../components/LoadingSpinner';
+import UserAvatar from '../components/UserAvatar';
 import api from '../services/api';
 import {
   Users, UserCheck, Check, X, MessageSquare, Trash2,
@@ -125,11 +126,12 @@ const ConnectionsPage = () => {
                       <div key={user._id} className="card student-card">
                         <div className="student-card-top">
                           <div className="student-avatar-box">
-                            {user.profilePicture ? (
-                              <img src={user.profilePicture} alt={user.fullName} className="student-avatar" />
-                            ) : (
-                              <div className="student-avatar-fallback">{user.fullName.charAt(0)}</div>
-                            )}
+                            <UserAvatar
+                              src={user.profilePicture}
+                              name={user.fullName}
+                              size={60}
+                              className="student-avatar"
+                            />
                           </div>
                           <span className="student-usn-badge">{user.usn}</span>
                         </div>
@@ -149,7 +151,7 @@ const ConnectionsPage = () => {
                         </div>
 
                         <div className="student-card-actions">
-                          <Link to="/messages" className="btn btn-primary btn-sm">
+                          <Link to={`/messages/${user._id}`} className="btn btn-primary btn-sm">
                             <MessageSquare size={14} /> Message
                           </Link>
                           <button
@@ -181,11 +183,12 @@ const ConnectionsPage = () => {
                     {receivedRequests.map((req) => (
                       <div key={req._id} className="card request-card">
                         <div className="request-user-info">
-                          {req.sender?.profilePicture ? (
-                            <img src={req.sender.profilePicture} alt={req.sender.fullName} className="req-avatar" />
-                          ) : (
-                            <div className="req-avatar-fallback">{req.sender?.fullName?.charAt(0) || 'S'}</div>
-                          )}
+                          <UserAvatar
+                            src={req.sender?.profilePicture}
+                            name={req.sender?.fullName}
+                            size={50}
+                            className="req-avatar"
+                          />
                           <div>
                             <Link to={`/profile/${req.sender?._id}`} className="req-name">
                               {req.sender?.fullName}
@@ -234,11 +237,12 @@ const ConnectionsPage = () => {
                     {sentRequests.map((req) => (
                       <div key={req._id} className="card request-card">
                         <div className="request-user-info">
-                          {req.receiver?.profilePicture ? (
-                            <img src={req.receiver.profilePicture} alt={req.receiver.fullName} className="req-avatar" />
-                          ) : (
-                            <div className="req-avatar-fallback">{req.receiver?.fullName?.charAt(0) || 'S'}</div>
-                          )}
+                          <UserAvatar
+                            src={req.receiver?.profilePicture}
+                            name={req.receiver?.fullName}
+                            size={50}
+                            className="req-avatar"
+                          />
                           <div>
                             <Link to={`/profile/${req.receiver?._id}`} className="req-name">
                               {req.receiver?.fullName}

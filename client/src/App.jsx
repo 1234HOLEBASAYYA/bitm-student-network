@@ -8,6 +8,7 @@ import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import ProtectedRoute from './components/ProtectedRoute';
 import FloatingDockNav from './components/FloatingDockNav';
+import ScrollToTop from './components/ScrollToTop';
 
 // Public & Auth Pages
 import LandingPage from './pages/LandingPage';
@@ -46,6 +47,7 @@ const FallbackRedirect = () => {
 function App() {
   return (
     <Router>
+      <ScrollToTop />
       <AuthProvider>
         <NotificationProvider>
           <div className="app-container">

@@ -1,6 +1,27 @@
 import axios from 'axios';
 
 const API_BASE_URL = 'http://localhost:5000/api';
+const SERVER_BASE_URL = 'http://localhost:5000';
+
+/**
+ * Resolves relative `/uploads/...` media paths to the backend server origin
+ * while leaving full http(s) or data URLs untouched.
+ */
+const resolveMediaUrl = (url) => {
+  if (!url || typeof url !== 'string') return '';
+  const trimmed = url.trim();
+  if (!trimmed) return '';
+  if (trimmed.startsWith('http://') || trimmed.startsWith('https://') || trimmed.startsWith('data:')) {
+    return trimmed;
+  }
+  if (trimmed.startsWith('/uploads')) {
+    return `${SERVER_BASE_URL}${trimmed}`;
+  }
+  if (trimmed.startsWith('uploads/')) {
+    return `${SERVER_BASE_URL}/${trimmed}`;
+  }
+  return trimmed;
+};
 
 const api = axios.create({
   baseURL: API_BASE_URL,
@@ -37,4 +58,4 @@ api.interceptors.response.use(
 );
 
 export default api;
-export { API_BASE_URL };
+export { API_BASE_URL, SERVER_BASE_URL, resolveMediaUrl };

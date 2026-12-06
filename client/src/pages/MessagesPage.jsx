@@ -1,11 +1,12 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import Sidebar from '../components/Sidebar';
 import LoadingSpinner from '../components/LoadingSpinner';
+import UserAvatar from '../components/UserAvatar';
 import api from '../services/api';
 import {
-  MessageSquare, Send, Users, Search, CheckCheck, Clock, UserCheck
+  MessageSquare, Send, Users, Search, ArrowLeft, AlertCircle
 } from 'lucide-react';
 import '../styles/messages.css';
 
@@ -17,24 +18,32 @@ const MessagesPage = () => {
   const [messages, setMessages] = useState([]);
   const [newMessageText, setNewMessageText] = useState('');
   const [loading, setLoading] = useState(true);
+  const [loadingMessages, setLoadingMessages] = useState(false);
   const [sending, setSending] = useState(false);
   const [search, setSearch] = useState('');
+  const [error, setError] = useState('');
+  const [mobileShowList, setMobileShowList] = useState(!paramUserId);
 
-  const messagesEndRef = useRef(null);
+  const messagesStreamRef = useRef(null);
 
-  // Auto-scroll to bottom of chat
-  const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  // Scroll ONLY inside the internal chat message container (never moves window scroll)
+  const scrollChatToBottom = () => {
+    const el = messagesStreamRef.current;
+    if (el) {
+      el.scrollTop = el.scrollHeight;
+    }
   };
 
   // Fetch conversations list
   const fetchConversations = async () => {
     try {
       setLoading(true);
+      setError('');
       const res = await api.get('/messages/conversations');
       if (res.data.success) {
         setConversations(res.data.conversations);
         if (paramUserId) {
+          setMobileShowList(false);
           const match = res.data.conversations.find((c) => c.user._id === paramUserId);
           if (match) {
             setActiveConversationUser(match.user);
@@ -46,14 +55,16 @@ const MessagesPage = () => {
               }
             } catch (err) {
               console.error('Target user fetch error:', err);
+              setError('Unable to load the requested peer profile.');
             }
           }
-        } else if (!activeConversationUser && res.data.conversations.length > 0) {
-          setActiveConversationUser(res.data.conversations[0].user);
+        } else if (res.data.conversations.length > 0) {
+          setActiveConversationUser((prev) => prev || res.data.conversations[0].user);
         }
       }
     } catch (err) {
       console.error('Error fetching conversations:', err);
+      setError('Failed to load conversations. Please refresh and try again.');
     } finally {
       setLoading(false);
     }
@@ -69,10 +80,11 @@ const MessagesPage = () => {
 
     const fetchMessages = async () => {
       try {
+        setLoadingMessages(true);
+        setError('');
         const res = await api.get(`/messages/${activeConversationUser._id}`);
         if (res.data.success) {
           setMessages(res.data.messages);
-          scrollToBottom();
           // Reset unread count for this conversation in list
           setConversations((prev) =>
             prev.map((c) =>
@@ -82,15 +94,26 @@ const MessagesPage = () => {
         }
       } catch (err) {
         console.error('Error fetching messages:', err);
+        setMessages([]);
+        setError(err.response?.data?.message || 'Error retrieving message history.');
+      } finally {
+        setLoadingMessages(false);
       }
     };
 
     fetchMessages();
-  }, [activeConversationUser]);
+  }, [activeConversationUser?._id]);
 
+  // Keep internal chat stream pinned to latest message whenever messages update
   useEffect(() => {
-    scrollToBottom();
-  }, [messages]);
+    scrollChatToBottom();
+  }, [messages, loadingMessages]);
+
+  const handleSelectConversation = (peer) => {
+    setActiveConversationUser(peer);
+    setMobileShowList(false);
+    setError('');
+  };
 
   // Send message
   const handleSendMessage = async (e) => {
@@ -102,13 +125,13 @@ const MessagesPage = () => {
 
     try {
       setSending(true);
+      setError('');
       const res = await api.post(`/messages/${activeConversationUser._id}`, {
         text: textToSend
       });
 
       if (res.data.success) {
         setMessages((prev) => [...prev, res.data.message]);
-        // Update last message in conversation list
         setConversations((prev) =>
           prev.map((c) =>
             c.user._id === activeConversationUser._id
@@ -122,7 +145,8 @@ const MessagesPage = () => {
         );
       }
     } catch (err) {
-      alert(err.response?.data?.message || 'Error sending message');
+      setNewMessageText(textToSend);
+      setError(err.response?.data?.message || 'Error sending message');
     } finally {
       setSending(false);
     }
@@ -138,7 +162,14 @@ const MessagesPage = () => {
       <Sidebar />
 
       <main className="dashboard-main messages-page-main">
-        <div className="card messenger-container">
+        {error && (
+          <div className="alert alert-danger" style={{ marginBottom: '12px' }}>
+            <AlertCircle size={18} />
+            <span>{error}</span>
+          </div>
+        )}
+
+        <div className={`card messenger-container ${mobileShowList ? 'mobile-show-list' : 'mobile-show-thread'}`}>
           {/* Left Panel: Conversations List */}
           <div className="messenger-sidebar">
             <div className="messenger-sidebar-header">
@@ -166,6 +197,13 @@ const MessagesPage = () => {
                 <p className="no-convos-sub">
                   Connect with students in the Explore tab to start private chats.
                 </p>
+                <Link to="/explore" className="btn btn-outline-primary btn-sm" style={{ marginTop: '12px' }}>
+                  Explore Students
+                </Link>
+              </div>
+            ) : filteredConversations.length === 0 ? (
+              <div className="no-convos-state">
+                <p>No connected peers match "{search}".</p>
               </div>
             ) : (
               <div className="conversations-scroll-list">
@@ -176,20 +214,14 @@ const MessagesPage = () => {
                     <div
                       key={convo.user._id}
                       className={`conversation-tab-item ${isActive ? 'active' : ''}`}
-                      onClick={() => setActiveConversationUser(convo.user)}
+                      onClick={() => handleSelectConversation(convo.user)}
                     >
                       <div className="convo-avatar-wrapper">
-                        {convo.user.profilePicture ? (
-                          <img
-                            src={convo.user.profilePicture}
-                            alt={convo.user.fullName}
-                            className="convo-avatar"
-                          />
-                        ) : (
-                          <div className="convo-avatar-fallback">
-                            {convo.user.fullName.charAt(0)}
-                          </div>
-                        )}
+                        <UserAvatar
+                          src={convo.user.profilePicture}
+                          name={convo.user.fullName}
+                          size={44}
+                        />
                         {convo.unreadCount > 0 && (
                           <span className="unread-dot">{convo.unreadCount}</span>
                         )}
@@ -222,30 +254,36 @@ const MessagesPage = () => {
               <>
                 {/* Chat Top Header */}
                 <div className="thread-top-bar">
-                  <div className="thread-user-info">
-                    {activeConversationUser.profilePicture ? (
-                      <img
-                        src={activeConversationUser.profilePicture}
-                        alt={activeConversationUser.fullName}
-                        className="thread-user-avatar"
-                      />
-                    ) : (
-                      <div className="thread-user-fallback">
-                        {activeConversationUser.fullName.charAt(0)}
-                      </div>
-                    )}
+                  <button
+                    type="button"
+                    className="mobile-chats-back-btn"
+                    onClick={() => setMobileShowList(true)}
+                    title="Back to Conversations"
+                  >
+                    <ArrowLeft size={18} />
+                    <span>Chats</span>
+                  </button>
+
+                  <Link to={`/profile/${activeConversationUser._id}`} className="thread-user-info">
+                    <UserAvatar
+                      src={activeConversationUser.profilePicture}
+                      name={activeConversationUser.fullName}
+                      size={40}
+                    />
                     <div>
                       <h4 className="thread-user-name">{activeConversationUser.fullName}</h4>
                       <span className="thread-user-dept">
                         {activeConversationUser.department} • {activeConversationUser.usn}
                       </span>
                     </div>
-                  </div>
+                  </Link>
                 </div>
 
-                {/* Messages Body */}
-                <div className="messages-stream-box">
-                  {messages.length === 0 ? (
+                {/* Messages Body (internal scroll container only) */}
+                <div className="messages-stream-box" ref={messagesStreamRef}>
+                  {loadingMessages ? (
+                    <LoadingSpinner text="Loading messages..." />
+                  ) : messages.length === 0 ? (
                     <div className="empty-thread-state">
                       <p>This is the start of your message history with {activeConversationUser.fullName}.</p>
                       <span style={{ fontSize: '0.8rem', color: '#94a3b8' }}>
@@ -261,6 +299,14 @@ const MessagesPage = () => {
                           key={msg._id}
                           className={`message-bubble-row ${isMe ? 'outgoing' : 'incoming'}`}
                         >
+                          {!isMe && (
+                            <UserAvatar
+                              src={msg.sender?.profilePicture || activeConversationUser.profilePicture}
+                              name={msg.sender?.fullName || activeConversationUser.fullName}
+                              size={28}
+                              style={{ marginRight: '8px', alignSelf: 'flex-end' }}
+                            />
+                          )}
                           <div className={`message-bubble ${isMe ? 'mine' : 'theirs'}`}>
                             <p className="msg-text">{msg.text}</p>
                             <span className="msg-timestamp">
@@ -271,7 +317,6 @@ const MessagesPage = () => {
                       );
                     })
                   )}
-                  <div ref={messagesEndRef} />
                 </div>
 
                 {/* Message Input Box */}
@@ -287,6 +332,7 @@ const MessagesPage = () => {
                     type="submit"
                     className="btn btn-primary btn-sm composer-send-btn"
                     disabled={sending || !newMessageText.trim()}
+                    aria-label="Send message"
                   >
                     <Send size={16} />
                   </button>
@@ -296,7 +342,15 @@ const MessagesPage = () => {
               <div className="no-chat-selected">
                 <MessageSquare size={48} style={{ color: '#cbd5e1', marginBottom: '12px' }} />
                 <h3>Your Conversations</h3>
-                <p>Select a student from the sidebar to view chat history.</p>
+                <p>Select a connected student to view chat history.</p>
+                <button
+                  type="button"
+                  className="btn btn-outline-primary btn-sm mobile-open-chats-btn"
+                  onClick={() => setMobileShowList(true)}
+                  style={{ marginTop: '12px' }}
+                >
+                  View Connected Peers
+                </button>
               </div>
             )}
           </div>
