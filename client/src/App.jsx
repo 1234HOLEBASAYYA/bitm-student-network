@@ -104,7 +104,7 @@ const AnimatedRoutes = () => {
 function App() {
   return (
     <MotionConfig reducedMotion="user">
-      <Router>
+      <Router basename={import.meta.env.BASE_URL}>
         <ScrollToTop />
         <AuthProvider>
           <NotificationProvider>
