@@ -1,5 +1,6 @@
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
+const { getJwtSecret } = require('../utils/security');
 
 // Protect routes - require valid JWT
 exports.protect = async (req, res, next) => {
@@ -20,10 +21,7 @@ exports.protect = async (req, res, next) => {
   }
 
   try {
-    const decoded = jwt.verify(
-      token,
-      process.env.JWT_SECRET || 'bitm_secure_jwt_secret_token_ballari_2024_key_99'
-    );
+    const decoded = jwt.verify(token, getJwtSecret());
 
     const user = await User.findById(decoded.id);
 
@@ -83,10 +81,7 @@ exports.optionalAuth = async (req, res, next) => {
 
   if (token) {
     try {
-      const decoded = jwt.verify(
-        token,
-        process.env.JWT_SECRET || 'bitm_secure_jwt_secret_token_ballari_2024_key_99'
-      );
+      const decoded = jwt.verify(token, getJwtSecret());
       req.user = await User.findById(decoded.id);
     } catch (err) {
       req.user = null;

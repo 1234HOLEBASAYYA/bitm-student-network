@@ -1,4 +1,5 @@
 const Opportunity = require('../models/Opportunity');
+const { escapeRegex } = require('../utils/security');
 
 // @desc    Get all opportunities
 // @route   GET /api/opportunities
@@ -22,10 +23,11 @@ exports.getOpportunities = async (req, res) => {
     }
 
     if (search) {
+      const safeSearch = escapeRegex(search);
       query.$or = [
-        { title: { $regex: search, $options: 'i' } },
-        { organization: { $regex: search, $options: 'i' } },
-        { description: { $regex: search, $options: 'i' } }
+        { title: { $regex: safeSearch, $options: 'i' } },
+        { organization: { $regex: safeSearch, $options: 'i' } },
+        { description: { $regex: safeSearch, $options: 'i' } }
       ];
     }
 

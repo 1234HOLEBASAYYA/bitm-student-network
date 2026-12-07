@@ -1,17 +1,53 @@
 import axios from 'axios';
 
-const API_BASE_URL = 'http://localhost:5000/api';
-const SERVER_BASE_URL = 'http://localhost:5000';
+const resolveUrls = () => {
+  const rawEnvUrl = (import.meta.env.VITE_API_URL || '').trim().replace(/\/+$/, '');
+  if (rawEnvUrl) {
+    if (rawEnvUrl.endsWith('/api')) {
+      return {
+        apiBaseUrl: rawEnvUrl,
+        serverBaseUrl: rawEnvUrl.slice(0, -4)
+      };
+    }
+    return {
+      apiBaseUrl: `${rawEnvUrl}/api`,
+      serverBaseUrl: rawEnvUrl
+    };
+  }
+
+  // Local development fallback when VITE_API_URL is omitted
+  if (import.meta.env.DEV || (typeof window !== 'undefined' && ['localhost', '127.0.0.1'].includes(window.location.hostname))) {
+    return {
+      apiBaseUrl: 'http://localhost:5000/api',
+      serverBaseUrl: 'http://localhost:5000'
+    };
+  }
+
+  // Same-origin fallback if reverse-proxied in production
+  if (typeof window !== 'undefined') {
+    return {
+      apiBaseUrl: `${window.location.origin}/api`,
+      serverBaseUrl: window.location.origin
+    };
+  }
+
+  return {
+    apiBaseUrl: '/api',
+    serverBaseUrl: ''
+  };
+};
+
+const { apiBaseUrl: API_BASE_URL, serverBaseUrl: SERVER_BASE_URL } = resolveUrls();
 
 /**
  * Resolves relative `/uploads/...` media paths to the backend server origin
- * while leaving full http(s) or data URLs untouched.
+ * while permitting safe http(s) or image data URLs.
  */
 const resolveMediaUrl = (url) => {
   if (!url || typeof url !== 'string') return '';
   const trimmed = url.trim();
   if (!trimmed) return '';
-  if (trimmed.startsWith('http://') || trimmed.startsWith('https://') || trimmed.startsWith('data:')) {
+  if (trimmed.startsWith('http://') || trimmed.startsWith('https://') || trimmed.startsWith('data:image/')) {
     return trimmed;
   }
   if (trimmed.startsWith('/uploads')) {
@@ -20,7 +56,7 @@ const resolveMediaUrl = (url) => {
   if (trimmed.startsWith('uploads/')) {
     return `${SERVER_BASE_URL}/${trimmed}`;
   }
-  return trimmed;
+  return '';
 };
 
 const api = axios.create({

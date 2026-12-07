@@ -1,7 +1,7 @@
 {
-  "name": "bitm-student-network",
+  "name": "campus-adda",
   "version": "1.0.0",
-  "description": "BITM Student Network - College Networking & Knowledge Sharing Portal for Ballari Institute of Technology and Management",
+  "description": "Campus Adda - Your Campus. Your Community. College Networking & Knowledge Sharing Portal",
   "scripts": {
     "server": "npm --prefix server start",
     "client": "npm --prefix client run dev",

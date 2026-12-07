@@ -1,5 +1,6 @@
 const Discussion = require('../models/Discussion');
 const Notification = require('../models/Notification');
+const { escapeRegex } = require('../utils/security');
 
 // @desc    Get all discussions with filter & search
 // @route   GET /api/discussions
@@ -18,10 +19,11 @@ exports.getDiscussions = async (req, res) => {
     }
 
     if (search) {
+      const safeSearch = escapeRegex(search);
       query.$or = [
-        { title: { $regex: search, $options: 'i' } },
-        { content: { $regex: search, $options: 'i' } },
-        { tags: { $regex: search, $options: 'i' } }
+        { title: { $regex: safeSearch, $options: 'i' } },
+        { content: { $regex: safeSearch, $options: 'i' } },
+        { tags: { $regex: safeSearch, $options: 'i' } }
       ];
     }
 

@@ -76,17 +76,26 @@ const MessagesPage = () => {
     fetchConversations();
   }, [paramUserId]);
 
-  // Fetch messages when active user changes
+  // Fetch messages when active user changes + live background sync every 4s
   useEffect(() => {
     if (!activeConversationUser) return;
+    let isMounted = true;
 
-    const fetchMessages = async () => {
+    const fetchMessages = async (silent = false) => {
       try {
-        setLoadingMessages(true);
-        setError('');
+        if (!silent) {
+          setLoadingMessages(true);
+          setError('');
+        }
         const res = await api.get(`/messages/${activeConversationUser._id}`);
-        if (res.data.success) {
-          setMessages(res.data.messages);
+        if (isMounted && res.data.success) {
+          setMessages((prev) => {
+            const incoming = res.data.messages || [];
+            if (silent && prev.length === incoming.length && prev[prev.length - 1]?._id === incoming[incoming.length - 1]?._id) {
+              return prev;
+            }
+            return incoming;
+          });
           // Reset unread count for this conversation in list
           setConversations((prev) =>
             prev.map((c) =>
@@ -95,15 +104,30 @@ const MessagesPage = () => {
           );
         }
       } catch (err) {
-        console.error('Error fetching messages:', err);
-        setMessages([]);
-        setError(err.response?.data?.message || 'Error retrieving message history.');
+        if (!silent && isMounted) {
+          console.error('Error fetching messages:', err);
+          setMessages([]);
+          setError(err.response?.data?.message || 'Error retrieving message history.');
+        }
       } finally {
-        setLoadingMessages(false);
+        if (!silent && isMounted) {
+          setLoadingMessages(false);
+        }
       }
     };
 
-    fetchMessages();
+    fetchMessages(false);
+
+    const pollInterval = setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        fetchMessages(true);
+      }
+    }, 4000);
+
+    return () => {
+      isMounted = false;
+      clearInterval(pollInterval);
+    };
   }, [activeConversationUser?._id]);
 
   // Keep internal chat stream pinned to latest message whenever messages update

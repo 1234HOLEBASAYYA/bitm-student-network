@@ -7,6 +7,7 @@ const Event = require('../models/Event');
 const Announcement = require('../models/Announcement');
 const Report = require('../models/Report');
 const Notification = require('../models/Notification');
+const { escapeRegex } = require('../utils/security');
 
 // @desc    Get admin overview statistics
 // @route   GET /api/admin/stats
@@ -80,10 +81,11 @@ exports.getAllStudents = async (req, res) => {
     }
 
     if (search) {
+      const safeSearch = escapeRegex(search);
       query.$or = [
-        { fullName: { $regex: search, $options: 'i' } },
-        { usn: { $regex: search, $options: 'i' } },
-        { email: { $regex: search, $options: 'i' } }
+        { fullName: { $regex: safeSearch, $options: 'i' } },
+        { usn: { $regex: safeSearch, $options: 'i' } },
+        { email: { $regex: safeSearch, $options: 'i' } }
       ];
     }
 

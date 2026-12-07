@@ -5,9 +5,14 @@ server/node_modules/
 
 # Environment Variables
 .env
+.env.*
+!.env.example
+client/.env
+client/.env.*
+!client/.env.example
 server/.env
-server/.env.local
-server/.env.production
+server/.env.*
+!server/.env.example
 
 # Build Outputs
 client/dist/

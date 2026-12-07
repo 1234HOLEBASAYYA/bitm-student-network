@@ -1,6 +1,7 @@
 const Project = require('../models/Project');
 const CollaborationRequest = require('../models/CollaborationRequest');
 const Notification = require('../models/Notification');
+const { escapeRegex } = require('../utils/security');
 
 // @desc    Get all published projects
 // @route   GET /api/projects
@@ -19,10 +20,11 @@ exports.getProjects = async (req, res) => {
     }
 
     if (search) {
+      const safeSearch = escapeRegex(search);
       query.$or = [
-        { title: { $regex: search, $options: 'i' } },
-        { description: { $regex: search, $options: 'i' } },
-        { technologies: { $regex: search, $options: 'i' } }
+        { title: { $regex: safeSearch, $options: 'i' } },
+        { description: { $regex: safeSearch, $options: 'i' } },
+        { technologies: { $regex: safeSearch, $options: 'i' } }
       ];
     }
 

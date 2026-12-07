@@ -1,6 +1,7 @@
 const User = require('../models/User');
 const Connection = require('../models/Connection');
 const ConnectionRequest = require('../models/ConnectionRequest');
+const { escapeRegex, isSafeMediaUrl } = require('../utils/security');
 
 // @desc    Get all students with search and filters
 // @route   GET /api/users
@@ -17,9 +18,10 @@ exports.getUsers = async (req, res) => {
     }
 
     if (search) {
+      const safeSearch = escapeRegex(search);
       query.$or = [
-        { fullName: { $regex: search, $options: 'i' } },
-        { usn: { $regex: search, $options: 'i' } }
+        { fullName: { $regex: safeSearch, $options: 'i' } },
+        { usn: { $regex: safeSearch, $options: 'i' } }
       ];
     }
 
@@ -32,11 +34,11 @@ exports.getUsers = async (req, res) => {
     }
 
     if (skill) {
-      query.skills = { $regex: skill, $options: 'i' };
+      query.skills = { $regex: escapeRegex(skill), $options: 'i' };
     }
 
     if (interest) {
-      query.interests = { $regex: interest, $options: 'i' };
+      query.interests = { $regex: escapeRegex(interest), $options: 'i' };
     }
 
     const skip = (Number(page) - 1) * Number(limit);
@@ -262,7 +264,10 @@ exports.uploadAvatar = async (req, res) => {
     if (req.file) {
       avatarUrl = `/uploads/${req.file.filename}`;
     } else if (req.body.avatarUrl) {
-      avatarUrl = req.body.avatarUrl;
+      if (!isSafeMediaUrl(req.body.avatarUrl)) {
+        return res.status(400).json({ success: false, message: 'Invalid avatar URL. Use an http(s) URL or uploaded image.' });
+      }
+      avatarUrl = req.body.avatarUrl.trim();
     } else {
       return res.status(400).json({ success: false, message: 'No file or avatar URL provided' });
     }

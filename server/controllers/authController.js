@@ -1,11 +1,12 @@
 const User = require('../models/User');
 const jwt = require('jsonwebtoken');
+const { getJwtSecret } = require('../utils/security');
 
 // Generate JWT Token
 const generateToken = (id) => {
   return jwt.sign(
     { id },
-    process.env.JWT_SECRET || 'bitm_secure_jwt_secret_token_ballari_2024_key_99',
+    getJwtSecret(),
     { expiresIn: '30d' }
   );
 };
@@ -227,10 +228,17 @@ exports.forgotPassword = async (req, res) => {
       });
     }
 
-    // In a real email system, we would email a token. For this college project, we provide a temporary reset token.
+    if (process.env.NODE_ENV === 'production' && process.env.ALLOW_DEMO_RESET_TOKEN !== 'true') {
+      return res.status(403).json({
+        success: false,
+        message: 'Self-service password reset requires email verification in production. Please contact your campus administrator.'
+      });
+    }
+
+    // In development/demo environments without SMTP configured, issue a short-lived reset token
     const tempResetToken = jwt.sign(
       { id: user._id, type: 'reset' },
-      process.env.JWT_SECRET || 'bitm_secure_jwt_secret_token_ballari_2024_key_99',
+      getJwtSecret(),
       { expiresIn: '15m' }
     );
 
@@ -268,10 +276,13 @@ exports.resetPassword = async (req, res) => {
       });
     }
 
-    const decoded = jwt.verify(
-      resetToken,
-      process.env.JWT_SECRET || 'bitm_secure_jwt_secret_token_ballari_2024_key_99'
-    );
+    const decoded = jwt.verify(resetToken, getJwtSecret());
+    if (!decoded || decoded.type !== 'reset') {
+      return res.status(400).json({
+        success: false,
+        message: 'Invalid reset token type.'
+      });
+    }
 
     const user = await User.findById(decoded.id);
     if (!user) {
