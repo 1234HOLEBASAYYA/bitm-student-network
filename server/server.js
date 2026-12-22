@@ -50,6 +50,9 @@ const parseAllowedOrigins = () => {
       configured.push('http://127.0.0.1:5173');
     }
   }
+  if (process.env.ALLOW_GITHUB_PAGES !== 'false' && !configured.includes('https://1234holebasayya.github.io')) {
+    configured.push('https://1234holebasayya.github.io');
+  }
   return configured;
 };
 
