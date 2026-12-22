@@ -16,6 +16,7 @@ const EventsPage = () => {
   const { user, isAdmin } = useAuth();
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [fetchError, setFetchError] = useState('');
   const [timeframe, setTimeframe] = useState('upcoming'); // 'upcoming', 'past'
 
   // Add Event Modal
@@ -45,12 +46,14 @@ const EventsPage = () => {
   const fetchEvents = async () => {
     try {
       setLoading(true);
+      setFetchError('');
       const res = await api.get(`/events?timeframe=${timeframe}`);
       if (res.data.success) {
         setEvents(res.data.events);
       }
     } catch (err) {
       console.error('Error fetching events:', err);
+      setFetchError(err.response?.data?.message || 'Unable to load events right now. Please retry.');
     } finally {
       setLoading(false);
     }
@@ -168,6 +171,15 @@ const EventsPage = () => {
         {/* Events Grid */}
         {loading ? (
           <LoadingSpinner text="Fetching events schedule..." />
+        ) : fetchError ? (
+          <div className="card empty-state">
+            <Calendar className="empty-state-icon" />
+            <h3>Could Not Load Events</h3>
+            <p>{fetchError}</p>
+            <button type="button" className="btn btn-primary btn-sm" onClick={fetchEvents}>
+              Retry
+            </button>
+          </div>
         ) : events.length === 0 ? (
           <SlideUp className="card empty-state">
             <Calendar className="empty-state-icon" />

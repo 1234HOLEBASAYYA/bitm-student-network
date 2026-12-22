@@ -15,25 +15,18 @@ const resolveUrls = () => {
     };
   }
 
-  // Local development fallback when VITE_API_URL is omitted
-  if (import.meta.env.DEV || (typeof window !== 'undefined' && ['localhost', '127.0.0.1'].includes(window.location.hostname))) {
+  // Only include localhost fallback in development builds (stripped from production bundle)
+  if (import.meta.env.DEV) {
     return {
       apiBaseUrl: 'http://localhost:5000/api',
       serverBaseUrl: 'http://localhost:5000'
     };
   }
 
-  // Same-origin fallback if reverse-proxied in production
-  if (typeof window !== 'undefined') {
-    return {
-      apiBaseUrl: `${window.location.origin}/api`,
-      serverBaseUrl: window.location.origin
-    };
-  }
-
+  // Production fallback if VITE_API_URL is unset
   return {
-    apiBaseUrl: '/api',
-    serverBaseUrl: ''
+    apiBaseUrl: 'https://campus-adda-api.onrender.com/api',
+    serverBaseUrl: 'https://campus-adda-api.onrender.com'
   };
 };
 
@@ -61,6 +54,7 @@ const resolveMediaUrl = (url) => {
 
 const api = axios.create({
   baseURL: API_BASE_URL,
+  timeout: 60000,
   headers: {
     'Content-Type': 'application/json'
   }
@@ -83,8 +77,9 @@ api.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error.response && error.response.status === 401) {
-      // Clear token if expired or invalid
-      if (window.location.pathname !== '/login' && window.location.pathname !== '/register') {
+      const path = window.location.pathname || '';
+      const isAuthRoute = path.endsWith('/login') || path.endsWith('/register');
+      if (!isAuthRoute) {
         localStorage.removeItem('bitm_token');
         localStorage.removeItem('bitm_user');
       }

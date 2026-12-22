@@ -18,6 +18,7 @@ import '../styles/network.css';
 const ExploreStudentsPage = () => {
   const [students, setStudents] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [fetchError, setFetchError] = useState('');
   const [search, setSearch] = useState('');
   const [selectedDept, setSelectedDept] = useState('All');
   const [selectedSem, setSelectedSem] = useState('All');
@@ -39,6 +40,7 @@ const ExploreStudentsPage = () => {
   const fetchStudents = async () => {
     try {
       setLoading(true);
+      setFetchError('');
       const params = new URLSearchParams();
       if (search) params.append('search', search);
       if (selectedDept !== 'All') params.append('department', selectedDept);
@@ -52,6 +54,7 @@ const ExploreStudentsPage = () => {
       }
     } catch (err) {
       console.error('Error fetching students:', err);
+      setFetchError(err.response?.data?.message || 'Unable to load students right now. If the server is waking up, please retry in a moment.');
     } finally {
       setLoading(false);
     }
@@ -185,6 +188,15 @@ const ExploreStudentsPage = () => {
         {/* Results Grid */}
         {loading ? (
           <LoadingSpinner text="Searching student directory..." />
+        ) : fetchError ? (
+          <div className="card empty-state">
+            <Users className="empty-state-icon" />
+            <h3>Could Not Load Students</h3>
+            <p>{fetchError}</p>
+            <button type="button" className="btn btn-primary btn-sm" onClick={fetchStudents}>
+              Retry
+            </button>
+          </div>
         ) : students.length === 0 ? (
           <div className="card empty-state">
             <Users className="empty-state-icon" />

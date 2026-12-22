@@ -23,6 +23,7 @@ const ProjectsPage = () => {
   const { id: paramProjectId } = useParams();
   const [projects, setProjects] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [fetchError, setFetchError] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('All');
   const [search, setSearch] = useState('');
   const [collabOnly, setCollabOnly] = useState(false);
@@ -67,6 +68,7 @@ const ProjectsPage = () => {
   const fetchProjects = async () => {
     try {
       setLoading(true);
+      setFetchError('');
       const params = new URLSearchParams();
       if (categoryFilter !== 'All') params.append('category', categoryFilter);
       if (collabOnly) params.append('openForCollab', 'true');
@@ -89,6 +91,7 @@ const ProjectsPage = () => {
       }
     } catch (err) {
       console.error('Error fetching projects:', err);
+      setFetchError(err.response?.data?.message || 'Unable to load projects right now. Please retry.');
     } finally {
       setLoading(false);
     }
@@ -289,6 +292,15 @@ const ProjectsPage = () => {
         {/* Projects Grid */}
         {loading ? (
           <LoadingSpinner text="Loading published projects..." />
+        ) : fetchError ? (
+          <div className="card empty-state">
+            <FolderGit2 className="empty-state-icon" />
+            <h3>Could Not Load Projects</h3>
+            <p>{fetchError}</p>
+            <button type="button" className="btn btn-primary btn-sm" onClick={fetchProjects}>
+              Retry
+            </button>
+          </div>
         ) : projects.length === 0 ? (
           <div className="card empty-state">
             <FolderGit2 className="empty-state-icon" />
